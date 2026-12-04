@@ -335,6 +335,10 @@ enforces it.
 | cargo-nextest, cargo-deny, cargo-audit | `tool:` of `taiki-e/install-action` in `app-rust.yaml` | prebuilt, checksummed; `fallback: none`, so a version the pinned action does not know fails instead of compiling. `rust/check.sh` never installs them |
 | brakeman, bundler-audit | `Gemfile.lock` when the app bundles them, else [`scripts/ruby/gem-versions.env`](scripts/ruby/gem-versions.env) | `ruby/check.sh` runs `gem install --version <declared>` |
 | osv-scanner | `OSV_SCANNER_VERSION` in `scripts/common/osv-scan.sh` | downloaded only when missing, checksum verified |
+| golangci-lint | `# renovate:` + `version:` in `app-crossplane-provider.yaml`, default of `golangci_lint_version` in `app-go.yaml` | callers may override the input |
+| helm in GitHub Actions | default of `helm_version` in `app-helm-chart.yaml` | equals the toolbox `HELM_VERSION` (Renovate group `helm`) |
+| govulncheck | [`scripts/go/tool-versions.env`](scripts/go/tool-versions.env) | `go/check.sh` runs `go install …@<declared>` when the binary is missing |
+| corepack | [`scripts/node/tool-versions.env`](scripts/node/tool-versions.env) | `node/setup-pm.sh` installs it from npm only when Node.js does not bundle it (`app-node` and `app-nextjs` both call it) |
 | actionlint, shellcheck (repo lint) | [`mise.toml`](../mise.toml) | `ci.yaml` lints every workflow change |
 
 ## Self-tests

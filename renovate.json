@@ -12,13 +12,14 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Update tools annotated with # renovate: datasource=... depName=... in CI workflows and ci/scripts version files (ci/scripts/ruby/gem-versions.env)",
+      "description": "Update tools annotated with # renovate: datasource=... depName=... in CI workflows (NAME=value, or a YAML default:/version: key right below) and ci/scripts version files (ci/scripts/**/*.env)",
       "managerFilePatterns": [
         "/^\\.github/workflows/[^/]+\\.ya?ml$/",
         "/^ci/scripts/.+\\.env$/"
       ],
       "matchStrings": [
-        "#\\s*renovate:\\s*datasource=(?<datasource>[^\\s]+)\\s+depName=(?<depName>[^\\s]+)\\s*\\n\\s*[A-Z0-9_]+=(?<currentValue>[^\\s']+)"
+        "#\\s*renovate:\\s*datasource=(?<datasource>[^\\s]+)\\s+depName=(?<depName>[^\\s]+)\\s*\\n\\s*[A-Z0-9_]+=(?<currentValue>[^\\s']+)",
+        "#\\s*renovate:\\s*datasource=(?<datasource>[^\\s]+)\\s+depName=(?<depName>[^\\s]+)\\s*\\n\\s*(?:default|version):\\s*'?(?<currentValue>[^\\s']+)"
       ]
     },
     {
@@ -162,6 +163,13 @@
         "aquasecurity/trivy"
       ],
       "groupName": "trivy"
+    },
+    {
+      "description": "Helm: the ci-toolbox binary (HELM_VERSION) and app-helm-chart's helm_version default move in one PR (ci/tests/tool-pins.test.sh fails until they match)",
+      "matchPackageNames": [
+        "helm/helm"
+      ],
+      "groupName": "helm"
     },
     {
       "description": "Rust CI tools and the action that installs them: taiki-e/install-action only installs versions its pinned manifests list (fallback: none), so the action moves with the tools",

@@ -28,7 +28,8 @@ on:
       helm_version:
         description: 'Helm version for azure/setup-helm'
         type: string
-        default: 'latest'
+        # renovate: datasource=github-releases depName=helm/helm
+        default: 'v4.3.2'
       registry:
         description: 'OCI registry prefix for charts (default ghcr.io/<owner>/charts)'
         type: string
