@@ -81,10 +81,22 @@ tests:
           pattern: "labels\\[\\?'openchoreo.dev/project'\\].hasValue\\(\\)\\s+&& namespaceObject.metadata.\\?labels\\[\\?'openchoreo.dev/environment'\\]"
         documentIndex: 0
 
-  - it: lets an update change only the pod-template rollout annotation (UPDATE rule; the kyverno CLI is CREATE-only)
+  - it: lets an update change only the pod-template rollout annotation, never object metadata (evaluated by hack/tests/test_reloader_admission.sh)
     template: templates/rollout-guard.yaml
     documentIndex: 0
     asserts:
+      - matchRegex:
+          path: spec.validations[1].expression
+          pattern: "object.metadata.\\?ownerReferences == oldObject.metadata.\\?ownerReferences"
+      - matchRegex:
+          path: spec.validations[1].expression
+          pattern: "object.metadata.\\?finalizers == oldObject.metadata.\\?finalizers"
+      - matchRegex:
+          path: spec.validations[1].expression
+          pattern: "object.metadata.\\?labels == oldObject.metadata.\\?labels"
+      - matchRegex:
+          path: spec.validations[1].expression
+          pattern: "object.metadata.\\?annotations == oldObject.metadata.\\?annotations"
       - matchRegex:
           path: spec.validations[1].expression
           pattern: "object.spec.template.spec == oldObject.spec.template.spec"
