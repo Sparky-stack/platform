@@ -107,6 +107,10 @@ harborProvider:
   resources:                        # a small upjet provider: ~20 Terraform resources, five of them activated
     requests: { cpu: 10m, memory: 96Mi }
     limits: { cpu: 500m, memory: 512Mi }
+  # The one Secret the provider may read (Role in templates/provider-rbac.yaml): addon harbor's secrets.secretName.
+  credentials:
+    namespace: harbor
+    secretName: harbor-platform
   # Managed resource definitions addon harbor renders (templates/config.yaml there); nothing else gets a CRD.
   activate:
     - registries.harbor.m.crossplane.io

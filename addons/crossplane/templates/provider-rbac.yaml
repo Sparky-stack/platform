@@ -1,0 +1,77 @@
+{{- /* Provider Secret access on mgmt (#416). The RBAC manager binds every provider ServiceAccount to a ClusterRole that
+allows all verbs on Secrets in every namespace, and Crossplane 2.4 has no switch for it. The MutatingPolicy removes
+"secrets" from those system roles; each provider gets a Role for the one Secret its ProviderConfig names. The providers
+read it with a live GET (ENABLE_SECRET_CACHE=false in their runtime config), not a cluster-wide informer. */ -}}
+{{- $h := .Values.harborProvider }}
+{{- $g := .Values.githubRepos }}
+{{- $providers := dict }}
+{{- if and $h.enabled (eq (toString .Values.registry.type) "harbor") }}
+{{- $_ := set $providers "provider-upjet-harbor" (dict "sa" "provider-harbor" "namespace" $h.credentials.namespace "secret" $h.credentials.secretName) }}
+{{- end }}
+{{- if $g.enabled }}
+{{- $_ := set $providers "provider-upjet-github" (dict "sa" "provider-github" "namespace" .Release.Namespace "secret" "github-repo-admin") }}
+{{- end }}
+{{- if $providers }}
+{{- range $name, $p := $providers }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $name }}-credentials
+  namespace: {{ $p.namespace }}
+  annotations:
+    {{- include "crossplane.syncAnnotations" "1" | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [{{ $p.secret }}]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $name }}-credentials
+  namespace: {{ $p.namespace }}
+  annotations:
+    {{- include "crossplane.syncAnnotations" "1" | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $name }}-credentials
+subjects:
+  - kind: ServiceAccount
+    name: {{ $p.sa }}
+    namespace: {{ $.Release.Namespace }}
+---
+{{- end }}
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: crossplane-provider-roles-without-secrets
+  annotations:
+    {{- include "crossplane.syncAnnotations" "0" | nindent 4 }}
+    policies.kyverno.io/title: Provider system roles carry no Secret access
+    policies.kyverno.io/description: >-
+      Removes "secrets" from the system ClusterRole the Crossplane RBAC manager generates for
+      {{ keys $providers | sortAlpha | join " and " }}. Their Secret access is the namespaced Role of this addon
+      (templates/provider-rbac.yaml). Fails closed: while Kyverno is down the RBAC manager cannot write these roles.
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [rbac.authorization.k8s.io]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [clusterroles]
+  matchConditions:
+    - name: provider-system-role
+      expression: object.metadata.name.matches('^crossplane:provider:({{ keys $providers | sortAlpha | join "|" }})-[0-9a-f]+:system$')
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          [JSONPatch{op: "replace", path: "/rules", value: object.rules.map(r, Object{
+            apiGroups: r.apiGroups,
+            resources: r.resources.filter(x, x != "secrets"),
+            verbs: r.verbs
+          }).filter(r, size(r.resources) > 0)}]
+{{- end }}

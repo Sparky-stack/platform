@@ -50,6 +50,33 @@ render when `registry.type` is harbor without `mgmt.addons.crossplane`. The obje
 with `SkipDryRunOnMissingResource`: on a clean bootstrap Argo CD retries them until the provider is Healthy.
 Memory: core ~130-170 MiB, RBAC manager ~20 MiB, the Harbor provider requests 96 MiB, the GitHub provider 128 MiB.
 
+### Provider Secret access on mgmt
+
+Crossplane's RBAC manager binds every provider ServiceAccount to a generated ClusterRole
+(`crossplane:provider:<name>-<hash>:system`) that allows all verbs on Secrets in every namespace; Crossplane 2.4 has no
+switch to turn that off. On mgmt that would let two community providers read `fleet` (CAPI kubeconfigs, CA material),
+`openbao`, `argocd` and `platform-secrets`. Three parts narrow it (`templates/provider-rbac.yaml`):
+
+- A Kyverno `MutatingPolicy` (`crossplane-provider-roles-without-secrets`) removes `secrets` from the system roles of
+  `provider-upjet-harbor` and `provider-upjet-github` as the RBAC manager writes them. Events, ConfigMaps and leases (leader
+  election) and the managed-resource rules stay. It fails closed: while Kyverno is down the RBAC manager cannot write those
+  roles. An existing role is rewritten at the RBAC manager's next sync (default one hour).
+- A namespaced Role and RoleBinding per provider: `get` on the single Secret its ProviderConfig names, nothing else.
+- Both providers run with `ENABLE_SECRET_CACHE=false`: they read that Secret with a GET instead of a cluster-wide
+  list/watch informer (the default, which needs list and watch on all Secrets). Their ServiceAccounts are named
+  (`provider-harbor`, `provider-github`) so the RoleBindings do not depend on the revision hash.
+
+| Provider | Remaining Secret access | Why |
+|---|---|---|
+| `provider-upjet-harbor` | `get` Secret `harbor-platform` in `harbor` (`harborProvider.credentials`) | ProviderConfig `harbor` credential, robot account secrets (`secretSecretRef`) and the GHCR proxy-cache token, all keys of that Secret |
+| `provider-upjet-github` | `get` Secret `github-repo-admin` in `crossplane-system` | ProviderConfig `github` credential (the repo-admin App key); no managed resource writes a connection Secret |
+
+The data-API providers on workload clusters keep the generated role: AWS needs no Secret (workload identity), but GCP and
+Azure read the generated password Secret `<name>-app` in each tenant namespace, which cannot be named in advance
+(follow-up: [#436](https://github.com/Sparky-stack/platform/issues/436)). Crossplane core itself has Secret access by design.
+Offline proof: `helm unittest addons/crossplane` (Roles, runtime config, policy) and `hack/tests/test_kyverno_policies.sh`
+(the policy turns the real system roles into roles without `secrets`).
+
 ## Cluster facts: EnvironmentConfig
 
 A package is one immutable artifact for every cluster, so nothing cluster-specific lives in it. The addon renders

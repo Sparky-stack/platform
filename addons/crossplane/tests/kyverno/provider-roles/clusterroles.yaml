@@ -1,0 +1,33 @@
+# System ClusterRoles as the Crossplane RBAC manager writes them (kubectl get on mgmt, trimmed to one managed-resource rule).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: crossplane:provider:provider-upjet-github-209285a081b6:system
+rules:
+  - apiGroups: [repo.github.m.upbound.io]
+    resources: [repositories, repositories/status]
+    verbs: [get, list, watch, update, patch, create]
+  - apiGroups: ["", coordination.k8s.io]
+    resources: [secrets, configmaps, events, leases]
+    verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: crossplane:provider:provider-upjet-harbor-c399c4cf262c:system
+rules:
+  - apiGroups: [project.harbor.m.crossplane.io]
+    resources: [projects, projects/status]
+    verbs: [get, list, watch, update, patch, create]
+  - apiGroups: ["", coordination.k8s.io]
+    resources: [secrets, configmaps, events, leases]
+    verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: crossplane:provider:provider-aws-rds-0123456789ab:system
+rules:
+  - apiGroups: ["", coordination.k8s.io]
+    resources: [secrets, configmaps, events, leases]
+    verbs: ["*"]
