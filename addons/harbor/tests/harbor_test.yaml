@@ -102,7 +102,7 @@ tests:
       - containsDocument: { apiVersion: harbor.m.crossplane.io/v1alpha1, kind: Project, name: apps, namespace: harbor, any: true }
       - containsDocument: { apiVersion: harbor.m.crossplane.io/v1alpha1, kind: Project, name: apps-ghcr, namespace: harbor, any: true }
       - containsDocument: { apiVersion: harbor.m.crossplane.io/v1alpha1, kind: Project, name: openchoreo, namespace: harbor, any: true }
-      - containsDocument: { apiVersion: harbor.m.crossplane.io/v1alpha1, kind: Replication, name: ghcr-koorikla, namespace: harbor, any: true }
+      - containsDocument: { apiVersion: harbor.m.crossplane.io/v1alpha1, kind: Replication, name: ghcr-sparky-stack, namespace: harbor, any: true }
       - containsDocument: { apiVersion: robot.harbor.m.crossplane.io/v1alpha1, kind: Account, name: builder, namespace: harbor, any: true }
       - containsDocument: { apiVersion: robot.harbor.m.crossplane.io/v1alpha1, kind: Account, name: nodes, namespace: harbor, any: true }
 
@@ -192,14 +192,14 @@ tests:
       - equal: { path: spec.forProvider.enabled, value: true }
         documentSelector: { path: kind, value: Replication }
 
-  - it: GHCR replication pulls koorikla/** into apps-ghcr on Harbor's 6-field cron
+  - it: GHCR replication pulls sparky-stack/** into apps-ghcr on Harbor's 6-field cron
     template: templates/config.yaml
     documentSelector: { path: kind, value: Replication }
     asserts:
       - equal: { path: spec.forProvider.action, value: pull }
       - equal: { path: spec.forProvider.registryIdRef, value: { name: ghcr.io } }
       - equal: { path: spec.forProvider.destNamespace, value: apps-ghcr }
-      - equal: { path: spec.forProvider.filters, value: [{ name: "koorikla/**" }, { tag: "**" }] }
+      - equal: { path: spec.forProvider.filters, value: [{ name: "sparky-stack/**" }, { tag: "**" }] }
       - equal: { path: spec.forProvider.schedule, value: "0 0 */6 * * *" }
 
   - it: robots are system-level, never expire, and take their secret only from the store Secret

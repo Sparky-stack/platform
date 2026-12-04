@@ -41,10 +41,10 @@ Wrapper chart for Harbor (`1.19.4` / `v2.15.4`) on `mgmt`. Hosts the `apps` proj
 | config.replication[0].enabled | bool | `true` |  |
 | config.replication[0].endpoint | string | `"ghcr.io"` |  |
 | config.replication[0].filters[0].type | string | `"name"` |  |
-| config.replication[0].filters[0].value | string | `"koorikla/**"` |  |
+| config.replication[0].filters[0].value | string | `"sparky-stack/**"` |  |
 | config.replication[0].filters[1].type | string | `"tag"` |  |
 | config.replication[0].filters[1].value | string | `"**"` |  |
-| config.replication[0].name | string | `"ghcr-koorikla"` |  |
+| config.replication[0].name | string | `"ghcr-sparky-stack"` |  |
 | config.robots[0].description | string | `"OpenChoreo workflow plane builds (push to apps)"` |  |
 | config.robots[0].name | string | `"builder"` |  |
 | config.robots[0].pull[0] | string | `"apps-ghcr"` |  |

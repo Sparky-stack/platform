@@ -116,12 +116,12 @@ imageVerification:
   # (repository, ref, trigger) is one attestor (docs/supply-chain.md); all three attestations are required.
   github:
     enabled: true
-    prefixes: ["ghcr.io/koorikla/"]        # image reference prefixes this source covers
+    prefixes: ["ghcr.io/sparky-stack/"]        # image reference prefixes this source covers
     issuer: https://token.actions.githubusercontent.com
     # Subject = <workflow>@<workflowRef>; a tag is mutable, so workflowRef must be a 40-hex commit SHA (Renovate
     # tracks the tag in the trailing comment).
-    workflow: https://github.com/koorikla/platform/.github/workflows/app-container.yaml
-    workflowRef: "3311f541a8eab72a2649b6f1eda4fe05efa3142e" # ci-v1.0.0
+    workflow: https://github.com/Sparky-stack/platform/.github/workflows/app-container.yaml
+    workflowRef: "b02e8e464478aafe9fb19d4947cf95d40f04b6c6" # ci-v1.2.0
     # Previous pin, kept until every production image is rebuilt at workflowRef (at most one; docs/supply-chain.md
     # "Moving the workflow pin"). Each costs a failed verification per check, so keep the window short.
     transitionWorkflowRefs: []
@@ -131,8 +131,8 @@ imageVerification:
     # githubWorkflowRef and githubWorkflowTrigger. trigger push: only builds of merged code (pull_request_target
     # may build untrusted PR code). An installation overlay adds its app repos (docs/supply-chain.md).
     trustedSources:
-      - name: gh-koorikla-hello-world-heads-main
-        repository: koorikla/hello-world
+      - name: gh-sparky-stack-hello-world-heads-main
+        repository: Sparky-stack/hello-world
         ref: refs/heads/main
         trigger: push
     rekorURL: https://rekor.sigstore.dev
@@ -152,7 +152,7 @@ imageVerification:
     rekor: false                           # in-cluster signing without a transparency log (cosign --tlog-upload=false)
     # Provenance is BuildKit's unsigned SLSA manifest, so it is not required here.
     attestations: [sbom, vuln]
-  attestationTypes:                        # in-toto predicate types (as listed by `cosign verify` on koorikla images)
+  attestationTypes:                        # in-toto predicate types (as listed by `cosign verify` on the platform images)
     sbom: https://spdx.dev/Document/v2.3
     provenance: https://slsa.dev/provenance/v1
     vuln: https://cosign.sigstore.dev/attestation/vuln/v1
