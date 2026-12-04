@@ -134,7 +134,7 @@ XP_RENDER_JOBS=${XP_RENDER_JOBS:-4}   # parallel renders (each one starts the re
 xp_render_init koorikla-xp-render
 # The embedded function compose-postgresql, built from the working tree's templates exactly like `crossplane project
 # build` does (CLI 2.4.1: FROM function-go-templating v0.12.0, templates in /src): renders test the templates you edit.
-XP_FN=koorikla-platform-postgresqlcompose-postgresql
+XP_FN=sparky-stack-platform-postgresqlcompose-postgresql
 XP_FN_IMAGE="koorikla.local/postgresql_compose-postgresql:render-$$"
 if ! out=$(printf '%s\n' \
   'FROM xpkg.crossplane.io/crossplane-contrib/function-go-templating:v0.12.0@sha256:ec55f6817a88c884a33158e7f50d7356405ef4d4e7efb00fd1a0e136275d9c54' \
@@ -146,16 +146,17 @@ if ! out=$(printf '%s\n' \
 fi
 printf 'apiVersion: pkg.crossplane.io/v1\nkind: Function\nmetadata:\n  name: %s\nspec:\n  package: %s\n' \
   "$XP_FN" "$XP_FN_IMAGE" > "$TMP/embedded-function.yaml"
-# The addon's own Function objects (same pinned packages; its published compose-postgresql replaced by the local build),
+# The addon's own Function objects (same pinned packages; its published compose-postgresql, under any owner prefix,
+# replaced by the local build),
 # run as the run's named containers on its network; the first render starts them, the others reuse them (Orphan: the
 # render leaves them running, xp_cleanup removes them). Container names stay <= 63 chars (a DNS label: the engine dials
 # them by name; a longer one hangs the render), hence the embedded function's container is named after compose-postgresql.
-yq 'select(.kind == "Function" and .metadata.name != "'"$XP_FN"'")' "$TMP/addon-cnpg.yaml" > "$TMP/addon-functions.yaml"
+yq 'select(.kind == "Function" and (.metadata.name | test("-platform-postgresqlcompose-postgresql$") | not))' "$TMP/addon-cnpg.yaml" > "$TMP/addon-functions.yaml"
 printf -- '---\n' >> "$TMP/addon-functions.yaml"; cat "$TMP/embedded-function.yaml" >> "$TMP/addon-functions.yaml"
 XP_NET="$XP_NET" yq 'select(.kind == "Function")
   | .metadata.annotations["render.crossplane.io/runtime-docker-pull-policy"] = "IfNotPresent"
   | .metadata.annotations["render.crossplane.io/runtime-docker-network"] = strenv(XP_NET)
-  | .metadata.annotations["render.crossplane.io/runtime-docker-name"] = strenv(XP_NET) + "-" + (.metadata.name | sub("^koorikla-platform-postgresql", ""))
+  | .metadata.annotations["render.crossplane.io/runtime-docker-name"] = strenv(XP_NET) + "-" + (.metadata.name | sub("^.*-platform-postgresql", ""))
   | .metadata.annotations["render.crossplane.io/runtime-docker-cleanup"] = "Orphan"' "$TMP/addon-functions.yaml" \
   > "$TMP/functions.yaml"
 pkgs=()

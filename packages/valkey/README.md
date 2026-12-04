@@ -59,7 +59,7 @@ cloud the password must exist before the endpoint is known; OpenChoreo binds bot
 ## Release and developer loop
 
 As [`packages/postgresql`](../postgresql/README.md#release): `.github/workflows/package-valkey.yaml`, release-please
-component `valkey`, image `ghcr.io/koorikla/platform/valkey`.
+component `valkey`, image `ghcr.io/sparky-stack/platform/valkey`.
 
 ```bash
 PACKAGE_ROOT=packages/valkey bash ci/scripts/crossplane/validate-render.sh   # UPDATE_EXPECTED=true to accept

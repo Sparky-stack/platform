@@ -2,7 +2,7 @@
 # Contract: every platform API package is a Crossplane Project (CLI 2.4 Project tooling, docs/crossplane.md
 # "Inner loop") wired to the same CI - packages/postgresql, packages/mysql, packages/valkey, packages/bucket,
 # packages/kafka-topic:
-#   - crossplane-project.yaml (no classic crossplane.yaml), repository ghcr.io/koorikla/platform/<p>, apis/<p>/ with one
+#   - crossplane-project.yaml (no classic crossplane.yaml), repository ghcr.io/sparky-stack/platform/<p>, apis/<p>/ with one
 #     XRD + Composition whose pipeline calls the embedded function functions/compose-<p>/, generated dirs gitignored;
 #   - .github/workflows/package-<p>.yaml calls app-crossplane-configuration.yaml for packages/<p>, release-please
 #     component <p>;
@@ -23,10 +23,10 @@ assert_eq "$(find packages -mindepth 1 -maxdepth 1 -type d | sed 's|^packages/||
   "$(tr ' ' '\n' <<<"$PACKAGES" | sort | tr '\n' ' ')" "packages/* == the API packages this test knows"
 
 for p in $PACKAGES; do
-  d=packages/$p; pf=$d/crossplane-project.yaml; fn=koorikla-platform-${p}compose-$p
+  d=packages/$p; pf=$d/crossplane-project.yaml; fn=sparky-stack-platform-${p}compose-$p
   assert_eq "$(yq -r '.apiVersion + " " + .kind + " " + .metadata.name' "$pf" 2>/dev/null)" "dev.crossplane.io/v1alpha1 Project $p" "$p: crossplane-project.yaml is Project $p"
   assert_eq "$([[ -e $d/crossplane.yaml ]] && echo classic || echo project)" project "$p: no classic crossplane.yaml next to the project file"
-  assert_eq "$(yq -r '.spec.repository' "$pf")" "ghcr.io/koorikla/platform/$p" "$p: repository (names the embedded function)"
+  assert_eq "$(yq -r '.spec.repository' "$pf")" "ghcr.io/sparky-stack/platform/$p" "$p: repository (names the embedded function)"
   assert_eq "$(yq -r '.spec.source' "$pf")" "github.com/Sparky-stack/platform/tree/main/packages/$p" "$p: package source"
   assert_nonempty "$(yq -r '.spec.crossplane.version' "$pf")" "$p: crossplane version constraint"
   for sub in apis examples functions operations tests/render; do
@@ -39,7 +39,7 @@ for p in $PACKAGES; do
   assert_eq "$(grep -cxE '_output/|schemas/|\.cache/' "$d/.gitignore" 2>/dev/null)" 3 "$p: _output/, schemas/, .cache/ gitignored"
   wf=.github/workflows/package-$p.yaml
   assert_eq "$(yq -r '.jobs.package.uses + " " + .jobs.package.with.package_root + " " + .jobs.package.with.registry' "$wf" 2>/dev/null)" \
-    "./.github/workflows/app-crossplane-configuration.yaml packages/$p ghcr.io/koorikla/platform" "$p: $wf calls the reusable configuration workflow"
+    "./.github/workflows/app-crossplane-configuration.yaml packages/$p ghcr.io/sparky-stack/platform" "$p: $wf calls the reusable configuration workflow"
   assert_eq "$(yq -r '[.on.pull_request.paths[]] | join(" ")' "$wf")" "packages/$p/** $wf" "$p: PRs touching packages/$p run its workflow"
   assert_eq "$(k=$d yq -p=json -oy -r '.packages[strenv(k)].component // ""' release-please-config.json)" "$p" "$p: release-please component"
 done
@@ -59,13 +59,13 @@ if [[ "${XP_PACKAGE_BUILD:-$full_default}" == 1 ]] && command -v crossplane >/de
   pids=()
   for p in $PACKAGES; do   # copies: the build writes schemas/ into the project; one cache per build (no shared writes)
     mkdir -p "$TMP/src"; cp -R "packages/$p" "$TMP/src/$p"
-    (cd "$TMP/src/$p" && crossplane project build --repository "ghcr.io/koorikla/platform/$p" -o "$TMP/out/$p" \
+    (cd "$TMP/src/$p" && crossplane project build --repository "ghcr.io/sparky-stack/platform/$p" -o "$TMP/out/$p" \
       --cache-dir "$TMP/cache/$p" > "$TMP/build-$p.log" 2>&1) &
     pids+=("$!")
   done
   i=0
   for p in $PACKAGES; do
-    repo=ghcr.io/koorikla/platform/$p; x=$TMP/out/$p/$p.xpkg; fn=koorikla-platform-${p}compose-$p
+    repo=ghcr.io/sparky-stack/platform/$p; x=$TMP/out/$p/$p.xpkg; fn=sparky-stack-platform-${p}compose-$p
     if wait "${pids[$i]}" && [[ -s "$x" ]]; then ok=yes; else ok=no; tail -n 5 "$TMP/build-$p.log" >&2; fi
     i=$((i + 1))
     assert_eq "$ok" yes "$p: crossplane project build"

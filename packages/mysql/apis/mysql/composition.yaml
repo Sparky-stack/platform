@@ -25,7 +25,7 @@ spec:
                 name: platform-mysql
     - step: compose-mysql
       functionRef:
-        name: koorikla-platform-mysqlcompose-mysql
+        name: sparky-stack-platform-mysqlcompose-mysql
     - step: ready
       functionRef:
         name: function-auto-ready

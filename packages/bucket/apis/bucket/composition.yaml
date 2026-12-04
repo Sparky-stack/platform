@@ -25,7 +25,7 @@ spec:
                 name: platform-bucket
     - step: compose-bucket
       functionRef:
-        name: koorikla-platform-bucketcompose-bucket
+        name: sparky-stack-platform-bucketcompose-bucket
     - step: ready
       functionRef:
         name: function-auto-ready

@@ -25,7 +25,7 @@ spec:
                 name: platform-kafka-topic
     - step: compose-kafka-topic
       functionRef:
-        name: koorikla-platform-kafka-topiccompose-kafka-topic
+        name: sparky-stack-platform-kafka-topiccompose-kafka-topic
     - step: ready
       functionRef:
         name: function-auto-ready
