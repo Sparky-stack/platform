@@ -42,7 +42,7 @@ metadata:
   annotations:
     {{- include "crossplane.syncAnnotations" "1" | nindent 4 }}
 spec:
-  {{- include "crossplane.runtimeSpec" (dict "resources" $g.resources) | nindent 2 }}
+  {{- include "crossplane.runtimeSpec" (dict "resources" $g.resources "serviceAccount" (dict "name" "provider-github") "liveSecrets" true) | nindent 2 }}
 ---
 apiVersion: pkg.crossplane.io/v1
 kind: Provider

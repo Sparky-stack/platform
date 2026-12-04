@@ -1,0 +1,98 @@
+suite: provider Secret access on mgmt (#416) - each provider reads exactly one Secret, nothing cluster-wide
+release:
+  name: crossplane
+  namespace: crossplane-system
+templates:
+  - templates/provider-rbac.yaml
+  - templates/harbor-provider.yaml
+  - templates/github-repos.yaml
+values:
+  - ../values/role-mgmt.yaml
+set:
+  registry.type: harbor
+  githubRepos.enabled: true
+  githubRepos.owner: Sparky-stack
+tests:
+  - it: the GitHub provider may get Secret github-repo-admin of crossplane-system and nothing else
+    template: templates/provider-rbac.yaml
+    asserts:
+      - equal:
+          path: rules
+          value: [{ apiGroups: [""], resources: [secrets], resourceNames: [github-repo-admin], verbs: [get] }]
+        documentSelector: { path: 'rules[0].resourceNames[0]', value: github-repo-admin }
+      - equal: { path: metadata.namespace, value: crossplane-system }
+        documentSelector: { path: 'rules[0].resourceNames[0]', value: github-repo-admin }
+      - equal: { path: roleRef.name, value: provider-upjet-github-credentials }
+        documentSelector: { path: 'subjects[0].name', value: provider-github }
+      - equal: { path: metadata.namespace, value: crossplane-system }
+        documentSelector: { path: 'subjects[0].name', value: provider-github }
+
+  - it: the Harbor provider may get Secret harbor-platform of harbor and nothing else
+    template: templates/provider-rbac.yaml
+    asserts:
+      - equal:
+          path: rules
+          value: [{ apiGroups: [""], resources: [secrets], resourceNames: [harbor-platform], verbs: [get] }]
+        documentSelector: { path: 'rules[0].resourceNames[0]', value: harbor-platform }
+      - equal: { path: metadata.namespace, value: harbor }
+        documentSelector: { path: 'rules[0].resourceNames[0]', value: harbor-platform }
+      - equal: { path: roleRef.name, value: provider-upjet-harbor-credentials }
+        documentSelector: { path: 'subjects[0].name', value: provider-harbor }
+      - equal: { path: metadata.namespace, value: harbor }
+        documentSelector: { path: 'subjects[0].name', value: provider-harbor }
+
+  - it: the Harbor Secret is configurable and the Role follows it
+    template: templates/provider-rbac.yaml
+    set: { harborProvider.credentials: { namespace: registry, secretName: harbor-admin } }
+    asserts:
+      - equal: { path: metadata.namespace, value: registry }
+        documentSelector: { path: 'rules[0].resourceNames[0]', value: harbor-admin }
+
+  - it: no Role without a provider (workload clusters)
+    template: templates/provider-rbac.yaml
+    values: []
+    set: { harborProvider.enabled: false, githubRepos.enabled: false }
+    asserts:
+      - hasDocuments: { count: 0 }
+
+  - it: this addon never grants a provider a ClusterRole or ClusterRoleBinding
+    template: templates/provider-rbac.yaml
+    asserts:
+      - hasDocuments: { count: 5 }          # two Roles, two RoleBindings, the MutatingPolicy
+      - notExists: { path: 'rules[0].verbs[1]' }
+        documentSelector: { path: kind, value: Role, matchMany: true }
+      - exists: { path: 'rules[0].resourceNames' }
+        documentSelector: { path: kind, value: Role, matchMany: true }
+
+  - it: provider pods read Secrets with a GET (no cluster-wide Secret informer), under stable ServiceAccounts
+    asserts:
+      - equal: { path: 'spec.deploymentTemplate.spec.template.spec.containers[0].env', value: [{ name: ENABLE_SECRET_CACHE, value: "false" }] }
+        template: templates/harbor-provider.yaml
+        documentSelector: { path: kind, value: DeploymentRuntimeConfig }
+      - equal: { path: spec.serviceAccountTemplate.metadata.name, value: provider-harbor }
+        template: templates/harbor-provider.yaml
+        documentSelector: { path: kind, value: DeploymentRuntimeConfig }
+      - equal: { path: 'spec.deploymentTemplate.spec.template.spec.containers[0].env', value: [{ name: ENABLE_SECRET_CACHE, value: "false" }] }
+        template: templates/github-repos.yaml
+        documentSelector: { path: metadata.name, value: provider-github }
+      - equal: { path: spec.serviceAccountTemplate.metadata.name, value: provider-github }
+        template: templates/github-repos.yaml
+        documentSelector: { path: metadata.name, value: provider-github }
+
+  - it: the MutatingPolicy strips Secrets from the system roles of exactly the two providers, fail closed
+    template: templates/provider-rbac.yaml
+    documentSelector: { path: kind, value: MutatingPolicy }
+    asserts:
+      - equal: { path: spec.failurePolicy, value: Fail }
+      - equal: { path: 'spec.matchConstraints.resourceRules[0].resources', value: [clusterroles] }
+      - equal: { path: 'spec.matchConstraints.resourceRules[0].operations', value: [CREATE, UPDATE] }
+      - equal:
+          path: 'spec.matchConditions[0].expression'
+          value: "object.metadata.name.matches('^crossplane:provider:(provider-upjet-github|provider-upjet-harbor)-[0-9a-f]+:system$')"
+
+  - it: only the enabled provider is in the policy
+    template: templates/provider-rbac.yaml
+    set: { githubRepos.enabled: false }
+    documentSelector: { path: kind, value: MutatingPolicy }
+    asserts:
+      - matchRegex: { path: 'spec.matchConditions[0].expression', pattern: '\(provider-upjet-harbor\)-' }
