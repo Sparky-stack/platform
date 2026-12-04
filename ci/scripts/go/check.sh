@@ -14,6 +14,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../common/lib.sh
 source "${SCRIPT_DIR}/../common/lib.sh"
+# shellcheck source=tool-versions.env
+source "${SCRIPT_DIR}/tool-versions.env"
 
 require_cmd go
 cd "${WORKDIR:-.}"
@@ -41,8 +43,8 @@ fi
 
 if is_true "${RUN_VULNCHECK:-true}"; then
   if ! command -v govulncheck >/dev/null 2>&1; then
-    log "installing govulncheck"
-    go install golang.org/x/vuln/cmd/govulncheck@latest
+    log "installing govulncheck ${GOVULNCHECK_VERSION}"
+    go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
     PATH="$(go env GOPATH)/bin:${PATH}"
     export PATH
   fi

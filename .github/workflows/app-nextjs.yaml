@@ -122,7 +122,10 @@ jobs:
 
       - name: Enable corepack (yarn)
         if: steps.detect.outputs.pm == 'yarn'
-        run: corepack enable || npm install -g corepack && corepack enable
+        env:
+          WORKDIR: ${{ inputs.working_directory }}
+          PM: yarn
+        run: bash "$CI_SCRIPTS/node/setup-pm.sh"
 
       - name: Cache Next.js build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
