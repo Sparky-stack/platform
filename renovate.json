@@ -145,13 +145,13 @@
     },
     {
       "customType": "regex",
-      "description": "Platform Crossplane Configuration packages (packages/<name>, ghcr.io/koorikla/platform/<name>:<tag>@<digest>) in addon crossplane and per-installation/env pins: bumping the digest is the promotion (docs/crossplane.md)",
+      "description": "Platform Crossplane Configuration packages (packages/<name>, ghcr.io/sparky-stack/platform/<name>:<tag>@<digest>) in addon crossplane and per-installation/env pins: bumping the digest is the promotion (docs/crossplane.md)",
       "managerFilePatterns": [
         "/^addons/crossplane/values\\.yaml$/",
         "/^installations/[^/]+/addons/crossplane/[^/]+\\.yaml$/"
       ],
       "matchStrings": [
-        "(?<depName>ghcr\\.io/koorikla/platform/[a-z0-9_-]+):(?<currentValue>[a-z0-9.-]+)@(?<currentDigest>sha256:[0-9a-f]{64})"
+        "(?<depName>ghcr\\.io/sparky-stack/platform/[a-z0-9_-]+):(?<currentValue>[a-z0-9.-]+)@(?<currentDigest>sha256:[0-9a-f]{64})"
       ],
       "datasourceTemplate": "docker"
     }
@@ -187,7 +187,7 @@
     {
       "description": "A Crossplane Project's Configuration and its embedded function (<name>_compose-<name>) are published by the same CI run and the Configuration's dependsOn pins the function digest: bump both in one PR",
       "matchPackageNames": [
-        "/^ghcr\\.io/koorikla/platform/postgresql(_compose-postgresql)?$/"
+        "/^ghcr\\.io/sparky-stack/platform/postgresql(_compose-postgresql)?$/"
       ],
       "allowedVersions": "/^v[0-9]+\\.[0-9]+\\.[0-9]+$/",
       "groupName": "postgresql package"
@@ -195,7 +195,7 @@
     {
       "description": "Same for the MySQL API package (#256): Configuration + embedded function in one PR, release tags only (replaces the first pre-release commit pin)",
       "matchPackageNames": [
-        "/^ghcr\\.io/koorikla/platform/mysql(_compose-mysql)?$/"
+        "/^ghcr\\.io/sparky-stack/platform/mysql(_compose-mysql)?$/"
       ],
       "allowedVersions": "/^v[0-9]+\\.[0-9]+\\.[0-9]+$/",
       "groupName": "mysql package"

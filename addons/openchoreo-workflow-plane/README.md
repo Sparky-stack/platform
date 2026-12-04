@@ -29,7 +29,7 @@ Wrapper chart for `openchoreo-workflow-plane` (`1.3.3`) on `mgmt`. Runs Argo Wor
 | clusterWorkflowPlane.secretStore | string | `"workflows"` |  |
 | images.BUILDKIT_IMAGE | string | `"docker.io/moby/buildkit:v0.35.0-rootless@sha256:5987568f92dafbfb679879de59c1cd8d26597f5f6635c314e166164e2615870c"` |  |
 | images.POSTGRES_IMAGE | string | `"docker.io/library/postgres:17.12-alpine@sha256:34261f594522cf41dfcb76aefd42b9d201098b0e6b23c9c68733f169e4218b6f"` |  |
-| images.TOOLBOX_IMAGE | string | `"ghcr.io/koorikla/platform/ci-toolbox:dbf92f6@sha256:c44cc8e8df235cfa694b5f7480cce4ea0bd013478bf237782fd043b29184948e"` |  |
+| images.TOOLBOX_IMAGE | string | `"ghcr.io/sparky-stack/platform/ci-toolbox:ci-v1.2.2@sha256:2952246da5d04311c6abd49218c3735c38a5853ad2812ea35013499e8a35d194"` |  |
 | openchoreo-workflow-plane.argo-workflows.commonLabels."openchoreo.dev/plane" | string | `"workflowplane"` |  |
 | openchoreo-workflow-plane.argo-workflows.commonLabels."openchoreo.dev/plane-id" | string | `"default"` |  |
 | openchoreo-workflow-plane.argo-workflows.controller.image.tag | string | `"v4.0.8@sha256:7a156419f80285859fc8f859927b6cc249f0d128e161e080dc17fca8fcbbceb6"` |  |

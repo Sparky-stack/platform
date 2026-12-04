@@ -61,13 +61,13 @@ config:
   # Upstream registry endpoints, keyed by registry.proxyCache[].upstream. type = Harbor adapter.
   endpoints:
     docker.io: { type: docker-hub, url: "https://hub.docker.com" }
-    ghcr.io: { type: github-ghcr, url: "https://ghcr.io", credentials: ghcr }   # private koorikla packages
+    ghcr.io: { type: github-ghcr, url: "https://ghcr.io", credentials: ghcr }   # private org packages
     quay.io: { type: docker-registry, url: "https://quay.io" }   # Harbor 2.15 refuses the quay adapter for proxy cache
     registry.k8s.io: { type: docker-registry, url: "https://registry.k8s.io" }
     cr.openchoreo.dev: { type: docker-registry, url: "https://cr.openchoreo.dev" }
     gcr.io: { type: docker-registry, url: "https://gcr.io" }
   # Every project is private: the `nodes` robot pulls (proxy caches with GHCR credentials would otherwise republish
-  # private koorikla packages anonymously).
+  # private org packages anonymously).
   apps:
     autoScan: true                          # scan on push (Trivy)
     preventVulnerable: false                # pulls stay allowed; the build workflow gates on CRITICAL before signing
@@ -77,13 +77,13 @@ config:
     contentTrustCosign: false
   storageLimitGiB: -1                       # per project, -1 = unlimited
   replication:
-    - name: ghcr-koorikla
+    - name: ghcr-sparky-stack
       enabled: true
       endpoint: ghcr.io                     # config.endpoints key (pull-based)
       destProject: apps-ghcr
       filters:
         # GHCR has no catalog API; Harbor's github-ghcr adapter lists the owner's packages with the token. VERIFY
-        - { type: name, value: "koorikla/**" }
+        - { type: name, value: "sparky-stack/**" }
         - { type: tag, value: "**" }
       cron: "0 0 */6 * * *"                 # Harbor 6-field cron
   # System CVE allowlist (CVE ids). Empty renders no object: a fresh Harbor starts with an empty list.

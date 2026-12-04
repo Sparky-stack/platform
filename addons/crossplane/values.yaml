@@ -66,20 +66,20 @@ packages:
   # -- The PostgreSQL API package (packages/postgresql), release tag vX.Y.Z (release-please postgresql-vX.Y.Z) @digest (a
   # Configuration has one manifest, no index); never the moving `main` tag. The promotion point: per-environment pins go
   # in installations/<inst>/addons/crossplane/env-<env>.yaml. Renovate bumps it.
-  configuration: ghcr.io/koorikla/platform/postgresql:v0.2.0@sha256:478419ad87ba4e90756b6826638c6977bfda3d23ecdee48b5fa0bca539ba5be1
+  configuration: ghcr.io/sparky-stack/platform/postgresql:v0.2.1@sha256:f9f6e0681c39b50c8ede4bcb94c55da423c653b469f63142c88d98d80f2f7bd5
   # Cosign keyless verification of platform packages (ImageConfig); off until #247, see crossplane.args.
   signatureVerification:
     enabled: false
-    prefix: ghcr.io/koorikla/platform/
+    prefix: ghcr.io/sparky-stack/platform/
     issuer: https://token.actions.githubusercontent.com
-    subjectRegExp: '^https://github\.com/(koorikla|Sparky-stack)/platform/\.github/workflows/app-crossplane-configuration\.yaml@refs/(heads/main|tags/postgresql-v[0-9.]+)$'
+    subjectRegExp: '^https://github\.com/Sparky-stack/platform/\.github/workflows/app-crossplane-configuration\.yaml@refs/(heads/main|tags/postgresql-v[0-9.]+)$'
   functions:
     function-environment-configs: xpkg.crossplane.io/crossplane-contrib/function-environment-configs:v0.9.2@sha256:1e4f74646d274437da6dc94d1323a0be8ccfa2e2497c0e92e6722e870ac4d3f6
     function-go-templating: xpkg.crossplane.io/crossplane-contrib/function-go-templating:v0.13.2@sha256:20198cb6ea5b4b8a48042343410ec9031e5ec43431d874364ecd3eac8e861290
     function-auto-ready: xpkg.crossplane.io/crossplane-contrib/function-auto-ready:v0.7.3@sha256:cce8799e19a8f25fb84e1f8dd8855021fdbe8cd7a12a5c22a0c0c345476ae9fe
     # The Configuration's embedded function, under the name its Composition references: bump it together with
     # `configuration` (same tag; the Configuration's dependsOn pins this digest).
-    koorikla-platform-postgresqlcompose-postgresql: ghcr.io/koorikla/platform/postgresql_compose-postgresql:v0.2.0@sha256:7f4d5cb26e8ca5d2736a28acea5dadbee07b45d0900d614889ed416b7d2cc2ce
+    sparky-stack-platform-postgresqlcompose-postgresql: ghcr.io/sparky-stack/platform/postgresql_compose-postgresql:v0.2.1@sha256:b105f37cccdfb3e7b2481a0133bf2ad9bf047c4ef5c887607c8f14e48fb7e60f
   # Per backend: only the family members its Composition uses.
   providers:
     cnpg: {}
@@ -216,9 +216,9 @@ mysql:
   # mysqlImages fact: addons/moco values.yaml mysqlImageCatalog (catalog valuesFromAddons: [moco]), not restated here.
   # The MySQL API package and its embedded function: bump both together (the Configuration's dependsOn pins the
   # function digest).
-  configuration: ghcr.io/koorikla/platform/mysql:v0.3.0@sha256:0ed7c47fd696d14315cf134e3149236c0f05e4f409c87802726ecb8e9cf5c58d
+  configuration: ghcr.io/sparky-stack/platform/mysql:v0.3.1@sha256:c1163ab723e6c0bee1db7e7a0fa013702a98f55fc0866ab01c18aa4aa2c2ea20
   function:
-    koorikla-platform-mysqlcompose-mysql: ghcr.io/koorikla/platform/mysql_compose-mysql:v0.3.0@sha256:c97c760e34e56c745980164eebda4e9643bd5debddb5d371a0cb189b6752d2eb
+    sparky-stack-platform-mysqlcompose-mysql: ghcr.io/sparky-stack/platform/mysql_compose-mysql:v0.3.1@sha256:86bad70c23eef160d6ab80ea24be4cafee39b54b6c1e58aca124361e3b57908c
 
 # --- Admission (Kyverno ValidatingPolicy, CRDs from addon kyverno) ----------------------------------------------------
 policy:

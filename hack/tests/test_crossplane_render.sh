@@ -32,8 +32,8 @@ SCHEMAS_DIR=$(native_path "${SCHEMAS_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/koorik
 kc() { assert_kc_valid "$1" "$2"; }
 COMP=packages/postgresql/apis/postgresql/composition.yaml
 # Release tags only (release-please postgresql-vX.Y.Z -> image tag vX.Y.Z): `main` / short SHAs move or are not releases.
-CFG_RE='^ghcr\.io/koorikla/platform/postgresql:v[0-9]+\.[0-9]+\.[0-9]+@sha256:[0-9a-f]{64}$'
-PKG_RE='^(xpkg\.crossplane\.io/crossplane(-contrib)?/[a-z0-9-]+:v[0-9]+\.[0-9]+\.[0-9]+|ghcr\.io/koorikla/platform/[a-z0-9_-]+:[a-z0-9.-]+)@sha256:[0-9a-f]{64}$'
+CFG_RE='^ghcr\.io/sparky-stack/platform/postgresql:v[0-9]+\.[0-9]+\.[0-9]+@sha256:[0-9a-f]{64}$'
+PKG_RE='^(xpkg\.crossplane\.io/crossplane(-contrib)?/[a-z0-9-]+:v[0-9]+\.[0-9]+\.[0-9]+|ghcr\.io/sparky-stack/platform/[a-z0-9_-]+:[a-z0-9.-]+)@sha256:[0-9a-f]{64}$'
 
 # --- 1a. selection through the ApplicationSet for local dev1 ------------------------------------------------------------
 render_platform local "$TMP/platform.yaml"
@@ -49,11 +49,11 @@ render_layered_addon local crossplane "$TMP/dev1.yaml" "$TMP/platform.yaml" work
 assert_eq "$(yq -N 'select(.kind == "Composition" or .kind == "CompositeResourceDefinition") | .kind' "$TMP/dev1.yaml")" "" \
   "dev1: the addon renders no XRD / Composition (they come from the Configuration package)"
 assert_eq "$(yq -N 'select(.kind == "Configuration") | .spec.package' "$TMP/dev1.yaml" | grep -cE "$CFG_RE" || true)" 1 \
-  "dev1: one Configuration, ghcr.io/koorikla/platform/postgresql pinned tag@digest"
+  "dev1: one Configuration, ghcr.io/sparky-stack/platform/postgresql pinned tag@digest"
 # dev1 also opts in to moco (#256), so a second Configuration (platform-mysql) renders: select by name.
 cfg_tag=$(yq -N 'select(.kind == "Configuration" and .metadata.name == "platform-postgresql") | .spec.package' "$TMP/dev1.yaml" | sed -E 's/.*:(v[^@]+)@.*/\1/')
-fn_tag=$(yq -N 'select(.kind == "Function" and .metadata.name == "koorikla-platform-postgresqlcompose-postgresql") | .spec.package' \
-  "$TMP/dev1.yaml" | grep -E '^ghcr\.io/koorikla/platform/postgresql_compose-postgresql:v[0-9.]+@sha256:[0-9a-f]{64}$' \
+fn_tag=$(yq -N 'select(.kind == "Function" and .metadata.name == "sparky-stack-platform-postgresqlcompose-postgresql") | .spec.package' \
+  "$TMP/dev1.yaml" | grep -E '^ghcr\.io/sparky-stack/platform/postgresql_compose-postgresql:v[0-9.]+@sha256:[0-9a-f]{64}$' \
   | sed -E 's/.*:(v[^@]+)@.*/\1/')
 assert_eq "$fn_tag" "$cfg_tag" "dev1: compose-postgresql is pinned at the Configuration's release tag (published together)"
 assert_eq "$(yq -N 'select(.kind == "Configuration") | .metadata.name + "=" + (.spec.skipDependencyResolution | tostring)' "$TMP/dev1.yaml" | tr -d '\r' | sort | tr '\n' ' ')" \
@@ -62,7 +62,7 @@ assert_eq "$(yq -N 'select(.kind == "Configuration") | .metadata.name + "=" + (.
 assert_eq "$(yq -N 'select(.kind == "EnvironmentConfig" and .metadata.name == "platform-postgresql") | .data.backend' "$TMP/dev1.yaml")" \
   cnpg "dev1 (provider docker): EnvironmentConfig platform-postgresql selects cnpg"
 assert_eq "$(yq -N 'select(.kind == "Function") | .metadata.name' "$TMP/dev1.yaml" | tr -d '\r' | sort | tr '\n' ' ')" \
-  "function-auto-ready function-environment-configs function-go-templating koorikla-platform-mysqlcompose-mysql koorikla-platform-postgresqlcompose-postgresql " \
+  "function-auto-ready function-environment-configs function-go-templating sparky-stack-platform-mysqlcompose-mysql sparky-stack-platform-postgresqlcompose-postgresql " \
   "dev1: the Functions of the Compositions, embedded compose-postgresql and (moco opt-in, #256) compose-mysql included"
 assert_eq "$(yq -N 'select(.kind == "ValidatingPolicy" and .metadata.name == "postgresql-production-ha-backup") | .spec.validationActions[0]' "$TMP/dev1.yaml")" \
   Audit "dev1: values/provider-docker.yaml makes the production rule Audit (layered like the ApplicationSet)"

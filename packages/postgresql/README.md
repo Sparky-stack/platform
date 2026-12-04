@@ -15,7 +15,7 @@ pinning, signing and adding APIs: [docs/crossplane.md](../../docs/crossplane.md)
 | `functions/compose-postgresql/` | the templates (embedded go-templating function, image `ghcr.io/sparky-stack/platform/postgresql_compose-postgresql`): `00-prelude.yaml.gotmpl` (facts, XR defaults, per-backend derived values, unknown backend = fatal), `90-xr-status.yaml.gotmpl`, and one `<backend>-<object>.yaml.gotmpl` per composed object, e.g. `cnpg-cluster`, `aws-rds-kms-key`, `gcp-cloudsql-connection-secret` |
 | `operations/` | empty (project scaffold) |
 | `apis/postgresql/definition.yaml` | the XRD; `defaultCompositionRef: postgresql` |
-| `apis/postgresql/composition.yaml` | pipeline: `function-environment-configs` (loads `platform-postgresql`) → `compose-postgresql` (functionRef `koorikla-platform-postgresqlcompose-postgresql`; renders only `$facts.backend`'s directory: `cnpg`, `aws-rds`, `gcp-cloudsql`, `azure-flexible`) → `function-auto-ready` |
+| `apis/postgresql/composition.yaml` | pipeline: `function-environment-configs` (loads `platform-postgresql`) → `compose-postgresql` (functionRef `sparky-stack-platform-postgresqlcompose-postgresql`; renders only `$facts.backend`'s directory: `cnpg`, `aws-rds`, `gcp-cloudsql`, `azure-flexible`) → `function-auto-ready` |
 | `examples/` | sample XRs, bundled into the package |
 | `tests/render/` | `functions.yaml` (pinned like the addon), `environment/<backend>.yaml` (sample EnvironmentConfigs), `extra-resources/<example>` (the EnvironmentConfig each example renders with), `observed/`, `expected/` |
 
