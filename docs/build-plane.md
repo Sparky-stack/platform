@@ -44,7 +44,7 @@ nothing deployed changes.
 ## Build ClusterWorkflows
 
 One ClusterWorkflow per stack (`addons/openchoreo-platform/values.yaml` `buildWorkflows.stacks`), all running
-`koorikla-build` with the [`ci/`](../ci/) toolbox `ghcr.io/koorikla/platform/ci-toolbox:dbf92f6@sha256:c44c…948e`
+`koorikla-build` with the [`ci/`](../ci/) toolbox `ghcr.io/sparky-stack/platform/ci-toolbox:ci-v1.2.2@sha256:2952…d194`
 (multi-arch, cosign-signed) for checkout, scans, SBOM, signing and the GitOps commit, and the official toolchain image
 for the checks:
 

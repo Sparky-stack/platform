@@ -19,7 +19,7 @@ cp -R "$ROOT/installations/local" "$ROOT/installations/aws-example" "$R/installa
 SENTINEL=SentinelKubeToken4711
 KUBECONFIG_B64=$(printf 'apiVersion: v1\nkind: Config\nclusters:\n- name: c\n  cluster:\n    server: https://192.0.2.7:6443\nusers:\n- name: u\n  user:\n    token: %s\n' "$SENTINEL" | base64 | tr -d '\n')
 UNSIGNED=ghcr.io/koorikla/hello-world@sha256:5760e176af0ec30cb8b06c80e99b3ab1746243c6c2d54997847ff850e8e38ad7
-SIGNED=ghcr.io/koorikla/hello-world:abc1234@sha256:889643d395abe5afdae94db0f9790b5c0f922532eefc94d32a691927f87d7988
+SIGNED=ghcr.io/sparky-stack/hello-world:abc1234@sha256:889643d395abe5afdae94db0f9790b5c0f922532eefc94d32a691927f87d7988
 
 # kubectl stub: target = --context name or --kubeconfig basename; answer = $FIX/<target>.<key> (exit code from
 # <file>.rc if present; a missing file prints nothing).
@@ -220,12 +220,12 @@ assert_match "$(detail_of 'cluster files render for other providers')" "^renders
 assert_eq "$(result_of 'Backstage console responds')" PASS "green: console"
 assert_eq "$(detail_of 'component types for self-service')" "2: service, worker" "green: component types"
 assert_eq "$(result_of 'latest image signed (cosign, pinned identity)')" PASS "green: cosign"
-assert_match "$(detail_of 'latest image signed (cosign, pinned identity)')" "^ghcr.io/koorikla/hello-world:abc1234@sha256:889643d395ab\.\.\. signed by app-container.yaml@[0-9a-f]{7} \(koorikla/hello-world, refs/heads/main, push\)$" "green: cosign detail (digest shortened)"
+assert_match "$(detail_of 'latest image signed (cosign, pinned identity)')" "^ghcr.io/sparky-stack/hello-world:abc1234@sha256:889643d395ab\.\.\. signed by app-container.yaml@[0-9a-f]{7} \(Sparky-stack/hello-world, refs/heads/main, push\)$" "green: cosign detail (digest shortened)"
 WREF=$(yq '.imageVerification.github.workflowRef' "$ROOT/addons/kyverno-policies/values.yaml")
 cos=$(printf '%s\n' "$CALLS" | grep '^cosign verify ' || true)
-assert_match "$cos" "--certificate-identity https://github.com/koorikla/platform/.github/workflows/app-container.yaml@$WREF " "green: cosign uses the pinned workflow identity"
+assert_match "$cos" "--certificate-identity https://github.com/Sparky-stack/platform/.github/workflows/app-container.yaml@$WREF " "green: cosign uses the pinned workflow identity"
 assert_match "$cos" "--certificate-oidc-issuer https://token.actions.githubusercontent.com " "green: cosign pins the issuer"
-assert_match "$cos" "--certificate-github-workflow-repository koorikla/hello-world --certificate-github-workflow-ref refs/heads/main --certificate-github-workflow-trigger push " "green: cosign pins repository, ref, trigger"
+assert_match "$cos" "--certificate-github-workflow-repository Sparky-stack/hello-world --certificate-github-workflow-ref refs/heads/main --certificate-github-workflow-trigger push " "green: cosign pins repository, ref, trigger"
 assert_match "$cos" "$SIGNED\$" "green: cosign verifies the Workload's image"
 assert_eq "$(result_of 'Kyverno policies Ready (dev1)')" PASS "green: kyverno dev1"
 assert_eq "$(detail_of 'Kyverno policies Ready (prod1)')" "2/2 Ready" "green: kyverno prod1 detail"

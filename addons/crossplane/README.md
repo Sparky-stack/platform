@@ -79,15 +79,15 @@ Wrapper chart for Crossplane v2 (`2.4.3`) on workload clusters (on mgmt: core + 
 | harborProvider.resources.requests.memory | string | `"96Mi"` |  |
 | monitoring.podMonitor | bool | `true` |  |
 | mysql.backend | string | `"moco"` |  |
-| mysql.configuration | string | `"ghcr.io/koorikla/platform/mysql:v0.3.0@sha256:0ed7c47fd696d14315cf134e3149236c0f05e4f409c87802726ecb8e9cf5c58d"` |  |
+| mysql.configuration | string | `"ghcr.io/sparky-stack/platform/mysql:v0.3.1@sha256:c1163ab723e6c0bee1db7e7a0fa013702a98f55fc0866ab01c18aa4aa2c2ea20"` |  |
 | mysql.enabled | string | `"false"` | `"true"` installs the MySQL API (Configuration platform-mysql + EnvironmentConfig + embedded Function); a string because the ApplicationSet passes cluster labels as strings (helm set-string). |
-| mysql.function.koorikla-platform-mysqlcompose-mysql | string | `"ghcr.io/koorikla/platform/mysql_compose-mysql:v0.3.0@sha256:c97c760e34e56c745980164eebda4e9643bd5debddb5d371a0cb189b6752d2eb"` |  |
+| mysql.function.sparky-stack-platform-mysqlcompose-mysql | string | `"ghcr.io/sparky-stack/platform/mysql_compose-mysql:v0.3.1@sha256:86bad70c23eef160d6ab80ea24be4cafee39b54b6c1e58aca124361e3b57908c"` |  |
 | namespace.podSecurity | string | `"restricted"` |  |
-| packages.configuration | string | `"ghcr.io/koorikla/platform/postgresql:v0.2.0@sha256:478419ad87ba4e90756b6826638c6977bfda3d23ecdee48b5fa0bca539ba5be1"` | The PostgreSQL API package (packages/postgresql), release tag vX.Y.Z (release-please postgresql-vX.Y.Z) @digest (a Configuration has one manifest, no index); never the moving `main` tag. The promotion point: per-environment pins go in installations/<inst>/addons/crossplane/env-<env>.yaml. Renovate bumps it. |
+| packages.configuration | string | `"ghcr.io/sparky-stack/platform/postgresql:v0.2.1@sha256:f9f6e0681c39b50c8ede4bcb94c55da423c653b469f63142c88d98d80f2f7bd5"` | The PostgreSQL API package (packages/postgresql), release tag vX.Y.Z (release-please postgresql-vX.Y.Z) @digest (a Configuration has one manifest, no index); never the moving `main` tag. The promotion point: per-environment pins go in installations/<inst>/addons/crossplane/env-<env>.yaml. Renovate bumps it. |
 | packages.functions.function-auto-ready | string | `"xpkg.crossplane.io/crossplane-contrib/function-auto-ready:v0.7.3@sha256:cce8799e19a8f25fb84e1f8dd8855021fdbe8cd7a12a5c22a0c0c345476ae9fe"` |  |
 | packages.functions.function-environment-configs | string | `"xpkg.crossplane.io/crossplane-contrib/function-environment-configs:v0.9.2@sha256:1e4f74646d274437da6dc94d1323a0be8ccfa2e2497c0e92e6722e870ac4d3f6"` |  |
 | packages.functions.function-go-templating | string | `"xpkg.crossplane.io/crossplane-contrib/function-go-templating:v0.13.2@sha256:20198cb6ea5b4b8a48042343410ec9031e5ec43431d874364ecd3eac8e861290"` |  |
-| packages.functions.koorikla-platform-postgresqlcompose-postgresql | string | `"ghcr.io/koorikla/platform/postgresql_compose-postgresql:v0.2.0@sha256:7f4d5cb26e8ca5d2736a28acea5dadbee07b45d0900d614889ed416b7d2cc2ce"` |  |
+| packages.functions.sparky-stack-platform-postgresqlcompose-postgresql | string | `"ghcr.io/sparky-stack/platform/postgresql_compose-postgresql:v0.2.1@sha256:b105f37cccdfb3e7b2481a0133bf2ad9bf047c4ef5c887607c8f14e48fb7e60f"` |  |
 | packages.providers.aws-rds.provider-aws-ec2 | string | `"xpkg.crossplane.io/crossplane-contrib/provider-aws-ec2:v2.9.0@sha256:e5c093671479fa349bc8e08ddea44ecaaa2f50ae5d586191b38127a101de5330"` |  |
 | packages.providers.aws-rds.provider-aws-kms | string | `"xpkg.crossplane.io/crossplane-contrib/provider-aws-kms:v2.9.0@sha256:59864b9cfbdc5970f2063dd396717bc769b9849c818dac17b3304bf4cef94911"` |  |
 | packages.providers.aws-rds.provider-aws-rds | string | `"xpkg.crossplane.io/crossplane-contrib/provider-aws-rds:v2.9.0@sha256:5f46e7bd9dc5152baa835705f0820d66729d659afc3b287bfa4ff60ccab4c307"` |  |
@@ -108,8 +108,8 @@ Wrapper chart for Crossplane v2 (`2.4.3`) on workload clusters (on mgmt: core + 
 | packages.runtimeConfig.resources.requests.memory | string | `"64Mi"` |  |
 | packages.signatureVerification.enabled | bool | `false` |  |
 | packages.signatureVerification.issuer | string | `"https://token.actions.githubusercontent.com"` |  |
-| packages.signatureVerification.prefix | string | `"ghcr.io/koorikla/platform/"` |  |
-| packages.signatureVerification.subjectRegExp | string | `"^https://github\\.com/(koorikla|Sparky-stack)/platform/\\.github/workflows/app-crossplane-configuration\\.yaml@refs/(heads/main|tags/postgresql-v[0-9.]+)$"` |  |
+| packages.signatureVerification.prefix | string | `"ghcr.io/sparky-stack/platform/"` |  |
+| packages.signatureVerification.subjectRegExp | string | `"^https://github\\.com/Sparky-stack/platform/\\.github/workflows/app-crossplane-configuration\\.yaml@refs/(heads/main|tags/postgresql-v[0-9.]+)$"` |  |
 | platformAPIs | object | `{"enabled":true}` | `false` skips the platform data APIs (PostgreSQL and MySQL packages, EnvironmentConfigs, Functions, compose RBAC, admission policies); `values/role-mgmt.yaml` sets it. |
 | policy.enabled | bool | `true` |  |
 | policy.exemptNamespaces[0] | string | `"crossplane-system"` |  |

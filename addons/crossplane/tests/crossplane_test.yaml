@@ -77,7 +77,7 @@ tests:
     asserts:
       - matchRegex:
           path: spec.package
-          pattern: '^(xpkg\.crossplane\.io/crossplane-contrib/function-(environment-configs|go-templating|auto-ready)|ghcr\.io/koorikla/platform/postgresql_compose-postgresql):[a-z0-9.]+@sha256:[0-9a-f]{64}$'
+          pattern: '^(xpkg\.crossplane\.io/crossplane-contrib/function-(environment-configs|go-templating|auto-ready)|ghcr\.io/sparky-stack/platform/postgresql_compose-postgresql):[a-z0-9.]+@sha256:[0-9a-f]{64}$'
       - equal: { path: spec.runtimeConfigRef.name, value: restricted }
       - equal: { path: 'metadata.annotations["argocd.argoproj.io/sync-options"]', value: SkipDryRunOnMissingResource=true }
 
@@ -274,13 +274,13 @@ tests:
     asserts:
       - matchRegex:
           path: spec.package
-          pattern: '^ghcr\.io/koorikla/platform/postgresql:v[0-9]+\.[0-9]+\.[0-9]+@sha256:[0-9a-f]{64}$'
+          pattern: '^ghcr\.io/sparky-stack/platform/postgresql:v[0-9]+\.[0-9]+\.[0-9]+@sha256:[0-9a-f]{64}$'
       - equal: { path: spec.skipDependencyResolution, value: true }
       - equal: { path: spec.revisionActivationPolicy, value: Automatic }
 
   - it: the Configuration must be pinned at a release tag, not the moving main tag (values.schema.json)
     template: templates/configuration.yaml
-    set: { packages.configuration: "ghcr.io/koorikla/platform/postgresql:main@sha256:8e5357552402966894be564da15912b99f57adc6623d7f7d702aae93d4344fc8" }
+    set: { packages.configuration: "ghcr.io/sparky-stack/platform/postgresql:main@sha256:8e5357552402966894be564da15912b99f57adc6623d7f7d702aae93d4344fc8" }
     asserts:
       - failedTemplate: { errorPattern: "configuration" }
 
@@ -289,7 +289,7 @@ tests:
     set: { packages.signatureVerification.enabled: true }
     documentSelector: { path: kind, value: ImageConfig }
     asserts:
-      - equal: { path: 'spec.matchImages[0].prefix', value: ghcr.io/koorikla/platform/ }
+      - equal: { path: 'spec.matchImages[0].prefix', value: ghcr.io/sparky-stack/platform/ }
       - equal: { path: spec.verification.provider, value: Cosign }
       - matchRegex:
           path: 'spec.verification.cosign.authorities[0].keyless.identities[0].subjectRegExp'
@@ -390,16 +390,16 @@ tests:
     template: templates/mysql.yaml
     set: &mysqlOn
       mysql.enabled: "true"
-      mysql.configuration: ghcr.io/koorikla/platform/mysql:v9.9.9@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-      mysql.function: { koorikla-platform-mysqlcompose-mysql: "ghcr.io/koorikla/platform/mysql_compose-mysql:v9.9.9@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+      mysql.configuration: ghcr.io/sparky-stack/platform/mysql:v9.9.9@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      mysql.function: { sparky-stack-platform-mysqlcompose-mysql: "ghcr.io/sparky-stack/platform/mysql_compose-mysql:v9.9.9@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
       mysqlImageCatalog: { "8.4": "r/mysql:8.4@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
     asserts:
       - hasDocuments: { count: 4 }
-      - equal: { path: spec.package, value: "ghcr.io/koorikla/platform/mysql:v9.9.9@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+      - equal: { path: spec.package, value: "ghcr.io/sparky-stack/platform/mysql:v9.9.9@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
         documentIndex: 0
       - equal: { path: spec.skipDependencyResolution, value: true }
         documentIndex: 0
-      - equal: { path: metadata.name, value: koorikla-platform-mysqlcompose-mysql }
+      - equal: { path: metadata.name, value: sparky-stack-platform-mysqlcompose-mysql }
         documentIndex: 1
       - equal: { path: spec.runtimeConfigRef.name, value: restricted }
         documentIndex: 1
@@ -412,16 +412,16 @@ tests:
     template: templates/mysql.yaml
     set: { mysql.enabled: "true", mysqlImageCatalog: { "8.4": "r/mysql:8.4@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } }
     asserts:
-      - matchRegex: { path: spec.package, pattern: '^ghcr\.io/koorikla/platform/mysql:[a-z0-9.]+@sha256:[0-9a-f]{64}$' }
+      - matchRegex: { path: spec.package, pattern: '^ghcr\.io/sparky-stack/platform/mysql:[a-z0-9.]+@sha256:[0-9a-f]{64}$' }
         documentIndex: 0
-      - matchRegex: { path: spec.package, pattern: '^ghcr\.io/koorikla/platform/mysql_compose-mysql:[a-z0-9.]+@sha256:[0-9a-f]{64}$' }
+      - matchRegex: { path: spec.package, pattern: '^ghcr\.io/sparky-stack/platform/mysql_compose-mysql:[a-z0-9.]+@sha256:[0-9a-f]{64}$' }
         documentIndex: 1
 
   - it: MySQL - a package without digest fails the render
     template: templates/mysql.yaml
-    set: { mysql.enabled: "true", mysql.configuration: "ghcr.io/koorikla/platform/mysql:main", mysqlImageCatalog: { "8.4": "r/mysql:8.4@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } }
+    set: { mysql.enabled: "true", mysql.configuration: "ghcr.io/sparky-stack/platform/mysql:main", mysqlImageCatalog: { "8.4": "r/mysql:8.4@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } }
     asserts:
-      - failedTemplate: { errorPattern: 'package "ghcr.io/koorikla/platform/mysql:main" is not pinned' }
+      - failedTemplate: { errorPattern: 'package "ghcr.io/sparky-stack/platform/mysql:main" is not pinned' }
 
   - it: MySQL - without addons/moco values (no image catalog) or with a tag-only image the render fails
     template: templates/mysql.yaml

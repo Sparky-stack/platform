@@ -334,7 +334,9 @@ c_cosign() {
   [[ "$image" == *@sha256:* ]] || { echo "$image is not pinned by digest"; return 1; }
   prefix=$(platform_prefix)
   if [[ -n "$prefix" && "$image" == "$prefix"* ]]; then cosign_platform "$image"; return; fi
-  repo=${image#ghcr.io/}; repo=${repo%%@*}; repo=${repo%%:*}
+  # The certificate names the repository as GitHub spells it (Sparky-stack/hello-world); GHCR lowercases the owner in
+  # the image path, so take it from the trusted source, not from the image.
+  repo=$(yq '.imageVerification.github.trustedSources[0].repository' "$KYVERNO_VALUES")
   issuer=$(yq '.imageVerification.github.issuer' "$KYVERNO_VALUES")
   workflow=$(yq '.imageVerification.github.workflow' "$KYVERNO_VALUES")
   wref=$(yq '.imageVerification.github.workflowRef' "$KYVERNO_VALUES")
