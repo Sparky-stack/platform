@@ -348,24 +348,6 @@
         "resources": {
           "type": "object"
         },
-        "credentials": {
-          "type": "object",
-          "description": "The Secret holding the admin credential and the robot / registry secrets (addon harbor): the only Secret the provider may read.",
-          "required": [
-            "namespace",
-            "secretName"
-          ],
-          "properties": {
-            "namespace": {
-              "type": "string",
-              "minLength": 1
-            },
-            "secretName": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
         "activate": {
           "type": "array",
           "items": {

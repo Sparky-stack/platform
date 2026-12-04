@@ -71,8 +71,6 @@ Wrapper chart for Crossplane v2 (`2.4.3`) on workload clusters (on mgmt: core + 
 | harborProvider.activate[2] | string | `"replications.harbor.m.crossplane.io"` |  |
 | harborProvider.activate[3] | string | `"accounts.robot.harbor.m.crossplane.io"` |  |
 | harborProvider.activate[4] | string | `"securities.config.harbor.m.crossplane.io"` |  |
-| harborProvider.credentials.namespace | string | `"harbor"` |  |
-| harborProvider.credentials.secretName | string | `"harbor-platform"` |  |
 | harborProvider.enabled | bool | `false` | `true` on mgmt (`values/role-mgmt.yaml`): installs `provider-upjet-harbor` and activates only the Harbor kinds addon harbor uses. |
 | harborProvider.package | string | `"xpkg.crossplane.io/crossplane-contrib/provider-upjet-harbor:v1.4.3@sha256:8f379d7081bfbb1cd8261439d18fe2bc3f1f90aa0dcc05c82065842555659b73"` |  |
 | harborProvider.resources.limits.cpu | string | `"500m"` |  |

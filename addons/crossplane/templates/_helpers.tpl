@@ -51,8 +51,7 @@ argocd.argoproj.io/sync-wave: {{ . | default "1" | quote }}
 {{- end }}
 
 {{/* DeploymentRuntimeConfig spec meeting Pod Security restricted (Crossplane's default package runtime sets neither
-seccomp nor a capability drop). Input: dict "resources" [, "serviceAccount", "podLabels", "liveSecrets"]; liveSecrets reads Secrets with a GET
-instead of a cluster-wide informer (provider-upjet-*: ENABLE_SECRET_CACHE). */}}
+seccomp nor a capability drop). Input: dict "resources" [, "serviceAccount", "podLabels"]. */}}
 {{- define "crossplane.runtimeSpec" -}}
 deploymentTemplate:
   spec:
@@ -80,10 +79,6 @@ deploymentTemplate:
               seccompProfile: { type: RuntimeDefault }
             resources:
               {{- toYaml .resources | nindent 14 }}
-            {{- if .liveSecrets }}
-            env:
-              - { name: ENABLE_SECRET_CACHE, value: "false" }
-            {{- end }}
 {{- with .serviceAccount }}
 serviceAccountTemplate:
   metadata:

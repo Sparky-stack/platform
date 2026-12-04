@@ -280,14 +280,6 @@ xp="$ROOT/addons/crossplane"
   helm template crossplane "$xp" --namespace crossplane-system -s templates/policies.yaml > "$TMP/xp-policies.yaml"
   apply_cases "$TMP/xp-policies.yaml" "$xp/tests/kyverno" - xp "${XP_CASES[@]}"
 ) &
-# Provider system roles on mgmt (#416, templates/provider-rbac.yaml): the RBAC manager's ClusterRoles lose "secrets".
-(
-  helm template crossplane "$xp" --namespace crossplane-system -f "$xp/values/role-mgmt.yaml" --set registry.type=harbor \
-    --set githubRepos.enabled=true --set githubRepos.owner=acme -s templates/provider-rbac.yaml \
-    | yq 'select(.kind == "MutatingPolicy")' > "$TMP/xp-provider-roles.yaml"
-  "$KYVERNO" apply "$TMP/xp-provider-roles.yaml" --resource "$xp/tests/kyverno/provider-roles/clusterroles.yaml" \
-    > "$TMP/xp-provider-roles.out" 2>&1 || true
-) &
 # PR previews on mgmt (templates/previews.yaml, #168): the expiry stamp and the TTL DeletingPolicy stay here because
 # both are relative to the current time (kyverno test fixtures are static); the cap is suite tests/kyverno/previews.
 pvt="$addon/tests/kyverno/previews"
@@ -326,14 +318,6 @@ assert_apply_cases "VAP argo-events-workflows-falco-response-only" tests/vap ae 
 assert_apply_cases "VAP argo-events-auto-build-workflows" tests/vap-auto-build ab "${AB_CASES[@]}"
 assert_apply_cases "secret-stores tenant VAPs" tests/vap ss "${SS_CASES[@]}"
 assert_apply_cases "crossplane policies" tests/kyverno xp "${XP_CASES[@]}"
-
-# #416 negative: no mutated provider ClusterRole mentions Secrets, the unrelated role keeps its rule (policy applies to 3 roles)
-out=$(cat "$TMP/xp-provider-roles.out")
-assert_match "$out" 'Mutation has been applied successfully' "provider roles: the MutatingPolicy mutates"
-mutated=$(awk '/^policy .* applied to \/ClusterRole\/crossplane:provider:provider-upjet-/{p=1} /^policy .* applied to \/ClusterRole\/crossplane:provider:provider-aws/{p=0} p' <<<"$out")
-assert_eq "$(grep -c -x '        - secrets' <<<"$mutated" || true)" 0 "provider roles: provider-upjet-github / -harbor system roles carry no secrets rule"
-assert_match "$mutated" '- leases' "provider roles: events, configmaps, leases stay (leader election)"
-assert_eq "$(awk '/provider-aws-rds/{p=1} p' <<<"$out" | grep -c -x '        - secrets' || true)" 1 "provider roles: other providers' system roles are untouched"
 
 # previews: stamp = now + 48h (unix seconds, within the test's clock window)
 out=$(cat "$TMP/pv-stamp.out")
