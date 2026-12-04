@@ -23,7 +23,8 @@ on:
       golangci_lint_version:
         description: 'golangci-lint version'
         type: string
-        default: 'latest'
+        # renovate: datasource=github-releases depName=golangci/golangci-lint
+        default: 'v2.15.0'
       run_vulncheck:
         description: 'Run govulncheck'
         type: boolean

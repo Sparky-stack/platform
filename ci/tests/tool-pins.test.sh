@@ -73,6 +73,17 @@ missing="$(awk '/^ARG [A-Z0-9_]+_VERSION=/ && prev !~ /^# renovate: datasource=[
   { prev = $0 }' ci/toolbox/Dockerfile)"
 if [[ -z "${missing}" ]]; then ok "ci/toolbox ARG versions carry # renovate: annotations"; else fail "ci/toolbox ARG versions carry # renovate: annotations"; printf '%s\n' "${missing}"; fi
 
+# 5. Nothing resolves "latest" at run time: go install, global npm installs and action tool inputs name a version.
+hits="$(scan '@latest|(version|default):[[:space:]]*.?latest.?([[:space:]]|$)')"
+if [[ -z "${hits}" ]]; then ok "no @latest / version: latest"; else fail "no @latest / version: latest"; printf '%s\n' "${hits}"; fi
+hits="$(scan 'npm (install|i)[^|]*(-g|--global)' | grep -vE '@[0-9$]' || true)"
+if [[ -z "${hits}" ]]; then ok "every global npm install names a version"; else fail "every global npm install names a version"; printf '%s\n' "${hits}"; fi
+
+# 6. app-helm-chart's Helm default is the toolbox's Helm.
+helm="$(sed -n 's/^ARG HELM_VERSION=//p' ci/toolbox/Dockerfile)"
+wf="$(yq -r '.on.workflow_call.inputs.helm_version.default' .github/workflows/app-helm-chart.yaml)"
+if [[ "${wf}" == "v${helm}" ]]; then ok "app-helm-chart helm_version default v${helm} (= ci/toolbox HELM_VERSION)"; else fail "app-helm-chart helm_version default (${wf}) = ci/toolbox HELM_VERSION (v${helm})"; fi
+
 [[ "${fails}" -eq 0 ]] || {
   printf '%s check(s) failed\n' "${fails}"
   exit 1
