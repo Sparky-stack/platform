@@ -3,6 +3,13 @@
 `ci-vX.Y.Z` releases of `ci/` and the `app-*` reusable workflows, maintained by release-please
 ([docs/releases.md](../docs/releases.md)).
 
+## [1.2.2](https://github.com/Sparky-stack/platform/compare/ci-v1.2.1...ci-v1.2.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **packages:** publish under ghcr.io/sparky-stack ([#419](https://github.com/Sparky-stack/platform/issues/419) phase 1) ([#433](https://github.com/Sparky-stack/platform/issues/433)) ([daea152](https://github.com/Sparky-stack/platform/commit/daea152c665231a9ae05755d18daed1e7e724f8e))
+
 ## [1.2.1](https://github.com/Sparky-stack/platform/compare/ci-v1.2.0...ci-v1.2.1) (2026-11-22)
 
 
