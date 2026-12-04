@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/Sparky-stack/platform/compare/valkey-v0.2.0...valkey-v0.2.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **packages:** publish under ghcr.io/sparky-stack ([#419](https://github.com/Sparky-stack/platform/issues/419) phase 1) ([#433](https://github.com/Sparky-stack/platform/issues/433)) ([daea152](https://github.com/Sparky-stack/platform/commit/daea152c665231a9ae05755d18daed1e7e724f8e))
+
 ## [0.2.0](https://github.com/Sparky-stack/platform/compare/valkey-v0.1.0...valkey-v0.2.0) (2026-11-19)
 
 
