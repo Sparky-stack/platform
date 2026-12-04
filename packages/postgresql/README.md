@@ -11,8 +11,8 @@ pinning, signing and adding APIs: [docs/crossplane.md](../../docs/crossplane.md)
 
 | Path | What |
 |---|---|
-| `crossplane-project.yaml` | `dev.crossplane.io/v1alpha1 Project`: repository `ghcr.io/koorikla/platform/postgresql`, Crossplane `>=v2.4.0`, dependencies = 3 Functions + 5 Providers (the cluster skips resolution, see below) |
-| `functions/compose-postgresql/` | the templates (embedded go-templating function, image `ghcr.io/koorikla/platform/postgresql_compose-postgresql`): `00-prelude.yaml.gotmpl` (facts, XR defaults, per-backend derived values, unknown backend = fatal), `90-xr-status.yaml.gotmpl`, and one `<backend>-<object>.yaml.gotmpl` per composed object, e.g. `cnpg-cluster`, `aws-rds-kms-key`, `gcp-cloudsql-connection-secret` |
+| `crossplane-project.yaml` | `dev.crossplane.io/v1alpha1 Project`: repository `ghcr.io/sparky-stack/platform/postgresql`, Crossplane `>=v2.4.0`, dependencies = 3 Functions + 5 Providers (the cluster skips resolution, see below) |
+| `functions/compose-postgresql/` | the templates (embedded go-templating function, image `ghcr.io/sparky-stack/platform/postgresql_compose-postgresql`): `00-prelude.yaml.gotmpl` (facts, XR defaults, per-backend derived values, unknown backend = fatal), `90-xr-status.yaml.gotmpl`, and one `<backend>-<object>.yaml.gotmpl` per composed object, e.g. `cnpg-cluster`, `aws-rds-kms-key`, `gcp-cloudsql-connection-secret` |
 | `operations/` | empty (project scaffold) |
 | `apis/postgresql/definition.yaml` | the XRD; `defaultCompositionRef: postgresql` |
 | `apis/postgresql/composition.yaml` | pipeline: `function-environment-configs` (loads `platform-postgresql`) → `compose-postgresql` (functionRef `koorikla-platform-postgresqlcompose-postgresql`; renders only `$facts.backend`'s directory: `cnpg`, `aws-rds`, `gcp-cloudsql`, `azure-flexible`) → `function-auto-ready` |
@@ -32,7 +32,7 @@ Provider itself, pinned by multi-arch digest, with the PSS-restricted `Deploymen
   against `tests/render/expected/` (`.github/workflows/package-postgresql.yaml` →
   `app-crossplane-configuration.yaml`).
 - `main` and `postgresql-v*` tags: `crossplane project build` + `project push` of the Configuration
-  `ghcr.io/koorikla/platform/postgresql` and the function `ghcr.io/koorikla/platform/postgresql_compose-postgresql`
+  `ghcr.io/sparky-stack/platform/postgresql` and the function `ghcr.io/sparky-stack/platform/postgresql_compose-postgresql`
   (amd64 + arm64), cosign keyless signature + SLSA provenance of both. release-please versions the package as its own component (`postgresql`).
 - Promotion: bump `packages.configuration` and the compose-postgresql Function (`vX.Y.Z@sha256`, the same release tag) in `addons/crossplane/values.yaml` (or a per-environment
   pin under `installations/<inst>/addons/crossplane/`). Renovate proposes the bump.

@@ -1,7 +1,7 @@
 name: selftest
 
 # Exercises every reusable workflow against ci/fixtures/<stack>. Images go to
-# ghcr.io/koorikla/platform/ci-selftest-<stack> (owned by this repo, #254).
+# ghcr.io/sparky-stack/platform/ci-selftest-<stack> (owned by this repo, #254).
 # Third-party actions and images in this file are pinned by commit SHA / digest.
 
 on:

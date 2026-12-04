@@ -32,4 +32,4 @@ jobs:
       attestations: write
     with:
       package_root: packages/mysql
-      registry: ghcr.io/koorikla/platform
+      registry: ghcr.io/sparky-stack/platform

@@ -1,6 +1,6 @@
 name: toolbox
 
-# Builds ghcr.io/koorikla/platform/ci-toolbox with the same app-container.yaml app repos use, then smoke-tests
+# Builds ghcr.io/sparky-stack/platform/ci-toolbox with the same app-container.yaml app repos use, then smoke-tests
 # the pushed image on amd64 and arm64. Lives under this repo's namespace so GITHUB_TOKEN owns the package (#254).
 
 on:

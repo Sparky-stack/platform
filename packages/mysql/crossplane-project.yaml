@@ -1,4 +1,4 @@
-# Crossplane Project of the mysql API: `crossplane project build` makes ghcr.io/koorikla/platform/mysql (docs/crossplane.md).
+# Crossplane Project of the mysql API: `crossplane project build` makes ghcr.io/sparky-stack/platform/mysql (docs/crossplane.md).
 # Keep the dependency floors in step with the digests addons/crossplane pins.
 apiVersion: dev.crossplane.io/v1alpha1
 kind: Project
@@ -42,7 +42,7 @@ spec:
         kind: Provider
         package: xpkg.crossplane.io/crossplane-contrib/provider-azure-dbformysql
         version: '>=v2.8.0'
-  repository: ghcr.io/koorikla/platform/mysql
+  repository: ghcr.io/sparky-stack/platform/mysql
   description: MySQL as a service
   maintainer: koorikla platform
   source: github.com/Sparky-stack/platform/tree/main/packages/mysql

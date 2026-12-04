@@ -25,7 +25,7 @@ spec:
                 name: platform-valkey
     - step: compose-valkey
       functionRef:
-        name: koorikla-platform-valkeycompose-valkey
+        name: sparky-stack-platform-valkeycompose-valkey
     - step: ready
       functionRef:
         name: function-auto-ready

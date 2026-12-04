@@ -1,4 +1,4 @@
-# Crossplane Project of the postgresql API: `crossplane project build` makes ghcr.io/koorikla/platform/postgresql (docs/crossplane.md).
+# Crossplane Project of the postgresql API: `crossplane project build` makes ghcr.io/sparky-stack/platform/postgresql (docs/crossplane.md).
 # Keep the dependency floors in step with the digests addons/crossplane pins.
 apiVersion: dev.crossplane.io/v1alpha1
 kind: Project
@@ -54,7 +54,7 @@ spec:
         kind: Provider
         package: xpkg.crossplane.io/crossplane-contrib/provider-azure-dbforpostgresql
         version: '>=v2.8.0'
-  repository: ghcr.io/koorikla/platform/postgresql
+  repository: ghcr.io/sparky-stack/platform/postgresql
   description: PostgreSQL as a service
   maintainer: koorikla platform
   source: github.com/Sparky-stack/platform/tree/main/packages/postgresql

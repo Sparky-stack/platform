@@ -55,7 +55,7 @@ namespace (or a Kafka cluster per namespace). Decide with the enable issue.
 ## Release and developer loop
 
 As [`packages/postgresql`](../postgresql/README.md#release): `.github/workflows/package-kafka-topic.yaml`,
-release-please component `kafka-topic`, image `ghcr.io/koorikla/platform/kafka-topic`.
+release-please component `kafka-topic`, image `ghcr.io/sparky-stack/platform/kafka-topic`.
 
 ```bash
 PACKAGE_ROOT=packages/kafka-topic bash ci/scripts/crossplane/validate-render.sh   # UPDATE_EXPECTED=true to accept

@@ -24,7 +24,7 @@ spec:
                 name: platform-postgresql
     - step: compose-postgresql
       functionRef:
-        name: koorikla-platform-postgresqlcompose-postgresql
+        name: sparky-stack-platform-postgresqlcompose-postgresql
     - step: ready
       functionRef:
         name: function-auto-ready

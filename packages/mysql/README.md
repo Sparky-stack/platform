@@ -67,7 +67,7 @@ Sample facts per backend: `tests/render/environment/`.
 ## Release and developer loop
 
 As [`packages/postgresql`](../postgresql/README.md#release): `.github/workflows/package-mysql.yaml` (PR: validate +
-render against `tests/render/expected/`; main / `mysql-v*` tags: build, push `ghcr.io/koorikla/platform/mysql`, cosign
+render against `tests/render/expected/`; main / `mysql-v*` tags: build, push `ghcr.io/sparky-stack/platform/mysql`, cosign
 sign), release-please component `mysql`.
 
 ```bash

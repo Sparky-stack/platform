@@ -90,8 +90,8 @@ backend, so it never `fail`s outside the backend check. An object file starts wi
 `<backend>-<object>.yaml.gotmpl`, then run the render tests (below). Every file in the directory is a template: no
 README or other files there.
 
-The Composition references the function as `koorikla-platform-postgresqlcompose-postgresql`, the name Crossplane derives
-from its package `ghcr.io/koorikla/platform/postgresql_compose-postgresql` (`crossplane project build --repository`
+The Composition references the function as `sparky-stack-platform-postgresqlcompose-postgresql`, the name Crossplane derives
+from its package `ghcr.io/sparky-stack/platform/postgresql_compose-postgresql` (`crossplane project build --repository`
 decides it); addons/crossplane installs the Function under that name. Upstream Functions keep the names the addon
 installs them under (`function-environment-configs`, `function-auto-ready`), not the resolver's
 `crossplane-contrib-function-*`: the cluster skips dependency resolution. CLI 2.4.1 builds go-templating functions `FROM
@@ -117,7 +117,7 @@ A `ManagedResourceActivationPolicy` activates only the managed resources the Com
 - `packages/<name>/` is a Crossplane Project. `.github/workflows/package-<name>.yaml` calls
   `app-crossplane-configuration.yaml` with `package_root: packages/<name>`: PRs run `crossplane resource validate`
   and `crossplane composition render` of every example against `tests/render/expected/`; `main` and `<name>-v*`
-  tags run `crossplane project build` + `crossplane project push` to `ghcr.io/koorikla/platform/<name>` (tags: short
+  tags run `crossplane project build` + `crossplane project push` to `ghcr.io/sparky-stack/platform/<name>` (tags: short
   SHA, `main`, `vX.Y.Z` from the component tag) plus its embedded function `<name>_compose-<name>` (same tags), then
   cosign keyless signing and SLSA provenance of both. release-please
   versions each package as its own component (`release-please-config.json`).
@@ -159,7 +159,7 @@ crossplane project run                                        # optional: local 
 What to know:
 
 - The embedded function's name is derived from `spec.repository` (host dropped, `/` -> `-`) + the function directory:
-  `ghcr.io/koorikla/platform/mysql` + `compose-mysql` = `koorikla-platform-mysqlcompose-mysql`. Build and push with
+  `ghcr.io/sparky-stack/platform/mysql` + `compose-mysql` = `sparky-stack-platform-mysqlcompose-mysql`. Build and push with
   the same repository, else the Composition's `functionRef` no longer matches.
 - Render in project mode passes no functions file (a functions file disables embedded functions). The package render
   tests pin their Functions instead: `PACKAGE_ROOT=packages/<name> bash ci/scripts/crossplane/validate-render.sh`
@@ -200,7 +200,7 @@ alpha with few drivers (none for RustFS); Crossplane gives one API across RustFS
    `crossplane dependency add`, examples and `tests/render/` (functions pinned like the addon, an EnvironmentConfig per
    backend under `extra-resources/<example>`, `observed/`, `expected/`).
 2. Copy `.github/workflows/package-postgresql.yaml`, add the release-please component, merge; record the pushed
-   digest (`crane digest ghcr.io/koorikla/platform/<name>:<sha>`).
+   digest (`crane digest ghcr.io/sparky-stack/platform/<name>:<sha>`).
 3. In `addons/crossplane`: the Configuration and EnvironmentConfig (required facts in `templates/validate.yaml`, new keys in `values.schema.json`), the new Functions /
    Providers pinned by digest, MRAP entries, aggregated RBAC for composed plain kinds, Kyverno rules that keep tenants on
    the XR. Tests: `hack/tests/test_crossplane_render.sh`, `addons/crossplane/tests`.

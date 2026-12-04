@@ -32,4 +32,4 @@ jobs:
       attestations: write
     with:
       package_root: packages/valkey
-      registry: ghcr.io/koorikla/platform
+      registry: ghcr.io/sparky-stack/platform

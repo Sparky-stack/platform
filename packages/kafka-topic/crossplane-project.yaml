@@ -1,4 +1,4 @@
-# Crossplane Project of the kafka-topic API: `crossplane project build` makes ghcr.io/koorikla/platform/kafka-topic (docs/crossplane.md).
+# Crossplane Project of the kafka-topic API: `crossplane project build` makes ghcr.io/sparky-stack/platform/kafka-topic (docs/crossplane.md).
 # Keep the dependency floors in step with the digests addons/crossplane pins.
 # MSK and GCP Managed Kafka have no upjet topic kind (README.md).
 apiVersion: dev.crossplane.io/v1alpha1
@@ -31,7 +31,7 @@ spec:
         kind: Provider
         package: xpkg.crossplane.io/crossplane-contrib/provider-azure-eventhub
         version: '>=v2.8.0'
-  repository: ghcr.io/koorikla/platform/kafka-topic
+  repository: ghcr.io/sparky-stack/platform/kafka-topic
   description: Kafka topics with credentials
   maintainer: koorikla platform
   source: github.com/Sparky-stack/platform/tree/main/packages/kafka-topic

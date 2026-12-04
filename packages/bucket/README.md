@@ -60,7 +60,7 @@ cluster/namespace/name (globally unique in cloud), reported in `status.bucket`.
 ## Release and developer loop
 
 As [`packages/postgresql`](../postgresql/README.md#release): `.github/workflows/package-bucket.yaml`, release-please
-component `bucket`, image `ghcr.io/koorikla/platform/bucket`.
+component `bucket`, image `ghcr.io/sparky-stack/platform/bucket`.
 
 ```bash
 PACKAGE_ROOT=packages/bucket bash ci/scripts/crossplane/validate-render.sh   # UPDATE_EXPECTED=true to accept
