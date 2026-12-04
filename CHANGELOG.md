@@ -2,6 +2,13 @@
 
 Platform releases (`vX.Y.Z`), maintained by release-please ([docs/releases.md](docs/releases.md)).
 
+## [0.11.1](https://github.com/Sparky-stack/platform/compare/v0.11.0...v0.11.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **packages:** publish under ghcr.io/sparky-stack ([#419](https://github.com/Sparky-stack/platform/issues/419) phase 1) ([#433](https://github.com/Sparky-stack/platform/issues/433)) ([daea152](https://github.com/Sparky-stack/platform/commit/daea152c665231a9ae05755d18daed1e7e724f8e))
+
 ## [0.11.0](https://github.com/Sparky-stack/platform/compare/v0.10.0...v0.11.0) (2026-11-26)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/Sparky-stack/platform/compare/mysql-v0.3.0...mysql-v0.3.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **packages:** publish under ghcr.io/sparky-stack ([#419](https://github.com/Sparky-stack/platform/issues/419) phase 1) ([#433](https://github.com/Sparky-stack/platform/issues/433)) ([daea152](https://github.com/Sparky-stack/platform/commit/daea152c665231a9ae05755d18daed1e7e724f8e))
+
 ## [0.3.0](https://github.com/Sparky-stack/platform/compare/mysql-v0.2.0...mysql-v0.3.0) (2026-11-21)
 
 
