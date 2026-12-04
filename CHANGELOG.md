@@ -2,6 +2,19 @@
 
 Platform releases (`vX.Y.Z`), maintained by release-please ([docs/releases.md](docs/releases.md)).
 
+## [0.11.2](https://github.com/Sparky-stack/platform/compare/v0.11.1...v0.11.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **crossplane:** provider Secret access scoped to one Secret each on mgmt ([#416](https://github.com/Sparky-stack/platform/issues/416)) ([#438](https://github.com/Sparky-stack/platform/issues/438)) ([53dd003](https://github.com/Sparky-stack/platform/commit/53dd0034376c487b9ba0d8ddab37fad7bd077d23))
+* **reloader:** rollout-only VAP denies object metadata changes ([#379](https://github.com/Sparky-stack/platform/issues/379)) ([#435](https://github.com/Sparky-stack/platform/issues/435)) ([38fd62c](https://github.com/Sparky-stack/platform/commit/38fd62ccf5d0efb4460524e4776198578499d787))
+
+
+### Reverts
+
+* crossplane provider RBAC via Kyverno MutatingPolicy ([#438](https://github.com/Sparky-stack/platform/issues/438)) ([#441](https://github.com/Sparky-stack/platform/issues/441)) ([09fa2a8](https://github.com/Sparky-stack/platform/commit/09fa2a8a48ce7a88673b61838da4b215ec4d202d))
+
 ## [0.11.1](https://github.com/Sparky-stack/platform/compare/v0.11.0...v0.11.1) (2026-12-04)
 
 
