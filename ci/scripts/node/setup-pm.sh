@@ -15,6 +15,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../common/lib.sh
 source "${SCRIPT_DIR}/../common/lib.sh"
+# shellcheck source=tool-versions.env
+source "${SCRIPT_DIR}/tool-versions.env"
 
 require_cmd node npm
 pm="${PM:-}"
@@ -29,8 +31,8 @@ export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
 if [[ "${pm}" != "npm" ]]; then
   if ! command -v corepack >/dev/null 2>&1; then
-    log "corepack not bundled with node $(node --version); installing it from npm"
-    npm install --global --no-audit --no-fund corepack
+    log "corepack not bundled with node $(node --version); installing corepack ${COREPACK_VERSION} from npm"
+    npm install --global --no-audit --no-fund "corepack@${COREPACK_VERSION}"
   fi
   log "corepack enable ${pm}"
   if ! corepack enable "${pm}" 2>/dev/null; then

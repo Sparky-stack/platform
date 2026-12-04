@@ -149,7 +149,8 @@ ExternalSecrets), and Reloader (addon `reloader`) then rolls every Deployment th
 environment and preview cell that reads the key. Env vars and `subPath` files are only read at container start,
 so the roll is what makes the app see the new value. Only Deployments that reference the changed Secret roll: the
 component types annotate them `secret.reloader.stakater.com/auto: "true"`, and VAP `reloader-rollout-only` lets
-Reloader change nothing but the rollout annotation, only in cells and `openchoreo-data-plane`.
+Reloader change nothing but the pod-template rollout annotation (no spec, ownerReferences, finalizers, labels or
+annotations on the Deployment itself), only in cells and `openchoreo-data-plane`.
 
 ```bash
 # After the new version is written (example: project demo, component hello-world, environment development, dev1)
