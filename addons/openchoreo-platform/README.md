@@ -58,7 +58,7 @@ Renders platform-owned OpenChoreo resources on `mgmt`: the org namespace (`defau
 | buildWorkflows.signing.transparencyLog | bool | `false` |  |
 | buildWorkflows.stacks[0].checkEnv.RUN_LINT | string | `"true"` |  |
 | buildWorkflows.stacks[0].checkEnv.RUN_VULNCHECK | string | `"true"` |  |
-| buildWorkflows.stacks[0].checkImage | string | `"docker.io/library/golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9"` |  |
+| buildWorkflows.stacks[0].checkImage | string | `"docker.io/library/golang:1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001"` |  |
 | buildWorkflows.stacks[0].checkSetup | string | `""` |  |
 | buildWorkflows.stacks[0].description | string | `"Go module - go vet, golangci-lint (if present), go test -race, govulncheck, multi-arch image"` |  |
 | buildWorkflows.stacks[0].displayName | string | `"Go"` |  |

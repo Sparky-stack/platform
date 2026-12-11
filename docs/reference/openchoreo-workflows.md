@@ -98,7 +98,7 @@ Go module - go vet, golangci-lint (if present), go test -race, govulncheck, mult
 | `platforms` | string |  | `linux/amd64,linux/arm64` | Image platforms (comma-separated). Foreign-arch RUN steps need QEMU binfmt on the build node; cross-compiling Dockerfiles do not. |
 | `checks` | object |  | `{}` | ci/scripts/go/check.sh in the toolchain image |
 | `checks.enabled` | boolean |  | `true` |  |
-| `checks.image` | string |  | `docker.io/library/golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9` | Toolchain image by digest, e.g. docker.io/library/golang:1.27-trixie@sha256:<digest> (pin the version your project needs) Pattern `^[^@\s]+@sha256:[0-9a-f]{64}$`. |
+| `checks.image` | string |  | `docker.io/library/golang:1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` | Toolchain image by digest, e.g. docker.io/library/golang:1.27-trixie@sha256:<digest> (pin the version your project needs) Pattern `^[^@\s]+@sha256:[0-9a-f]{64}$`. |
 | `checks.env` | map[string]string |  | `{"RUN_LINT": "true", "RUN_VULNCHECK": "true"}` | Script flags (see the header of scripts/go/check.sh in ci/scripts) |
 | `scan` | object |  | `{}` |  |
 | `scan.failSeverities` | string |  | `CRITICAL` | Trivy severities that fail the build (lockfiles and image), before anything is signed |
