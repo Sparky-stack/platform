@@ -2,7 +2,7 @@
 # Go service on distroless static, non-root. Cross-compiles on the build host
 # ($BUILDPLATFORM) for each $TARGETARCH: multi-arch builds need no emulation.
 # Set MAIN_PKG for layouts like ./cmd/server (build-arg MAIN_PKG=./cmd/server).
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf AS build
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
 COPY go.mod go.sum* ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download

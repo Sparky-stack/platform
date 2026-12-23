@@ -1,0 +1,70 @@
+# Auto-retry the nightly `portability` workflow once when a job was cancelled before any step ran because GitHub's
+# hosted macOS arm64 pool had no capacity (actions/runner-images#15291). Never reruns genuine test failures.
+# Security: no code checkout, no secrets, minimal permissions (actions: write, checks: read).
+name: portability-retry
+
+on:
+  workflow_run:
+    workflows: [portability]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry-runner-shortage:
+    name: Retry unacquired hosted runner
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.run_attempt < 2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - name: Check whether every failed job was a zero-step runner-acquisition cancellation
+        id: check
+        run: |
+          set -euo pipefail
+          jobs_json="$(gh api --paginate "repos/${REPO}/actions/runs/${RUN_ID}/attempts/${ATTEMPT}/jobs" --jq '.jobs[]' | jq -s '.')"
+          non_ok="$(jq -c '[.[] | select(.conclusion != "success" and .conclusion != "skipped")]' <<<"${jobs_json}")"
+          count="$(jq 'length' <<<"${non_ok}")"
+          if [[ "${count}" -eq 0 ]]; then
+            echo "No non-successful jobs found; skipping rerun."
+            echo "rerun=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          # Every non-successful job must be cancelled with zero steps and the hosted-runner acquisition annotation.
+          rows="$(jq -r '.[] | "\(.id)\t\(.conclusion)\t\(.steps | length)\t\(.name)"' <<<"${non_ok}")"
+          while IFS=$'\t' read -r job_id conclusion step_count job_name; do
+            [[ -n "${job_id}" ]] || continue
+            if [[ "${conclusion}" != "cancelled" || "${step_count}" -ne 0 ]]; then
+              echo "Job '${job_name}' (${job_id}) has conclusion=${conclusion}, steps=${step_count}; not a runner shortage."
+              echo "rerun=false" >> "${GITHUB_OUTPUT}"
+              exit 0
+            fi
+            ann="$(gh api "repos/${REPO}/check-runs/${job_id}/annotations" --jq '[.[].message] | join("\n")')"
+            if ! grep -Fq 'The job was not acquired by Runner of type hosted' <<<"${ann}"; then
+              echo "Job '${job_name}' (${job_id}) lacked runner-acquisition annotation; skipping rerun."
+              echo "rerun=false" >> "${GITHUB_OUTPUT}"
+              exit 0
+            fi
+          done <<EOF
+          ${rows}
+          EOF
+
+          echo "All ${count} non-successful job(s) failed to acquire a hosted runner; scheduling rerun."
+          echo "rerun=true" >> "${GITHUB_OUTPUT}"
+
+      - name: Rerun failed jobs after brief backoff
+        if: steps.check.outputs.rerun == 'true'
+        run: |
+          set -euo pipefail
+          sleep 60
+          gh api -X POST "repos/${REPO}/actions/runs/${RUN_ID}/rerun-failed-jobs"

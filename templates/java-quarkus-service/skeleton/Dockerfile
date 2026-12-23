@@ -7,7 +7,13 @@ FROM docker.io/library/maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e
 WORKDIR /src
 COPY pom.xml ./
 COPY src ./src
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp verify
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -ntp \
+      -Daether.connector.basic.threads=2 \
+      -Daether.connector.http.retryHandler.count=6 \
+      -Daether.connector.http.retryHandler.interval=10000 \
+      -Daether.connector.http.retryHandler.intervalMax=60000 \
+      verify
 
 FROM gcr.io/distroless/java25-debian13:nonroot@sha256:1c4ced761d17961c900cba60c33c8c3c46edbdadaa9d5ef9806eb5a6824fd406
 WORKDIR /app
