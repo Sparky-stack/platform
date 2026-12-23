@@ -245,7 +245,22 @@ if [[ "${TEMPLATES_BUILD:-0}" == 1 ]]; then
     R="$TMP/render/$t"; img="golden-path-$t:test"; c="golden-path-$t-smoke"
     [[ -d "$R" ]] || continue
     echo "  building $t ..."
-    if docker build --build-arg VERSION=test -t "$img" "$R" > "$TMP/$t.build.log" 2>&1; then ok=yes; else ok=no; tail -n 60 "$TMP/$t.build.log" >&2; fi
+    build_args=(--build-arg VERSION=test)
+    [[ -z "${MAVEN_MIRROR:-}" ]] || build_args+=(--build-arg "MAVEN_MIRROR=$MAVEN_MIRROR")
+    ok=no
+    for attempt in 1 2; do
+      if docker build "${build_args[@]}" -t "$img" "$R" > "$TMP/$t.build.log" 2>&1; then
+        ok=yes
+        break
+      fi
+      if [[ "$attempt" -eq 1 ]] && grep -Eq 'status code: 429|Too Many Requests' "$TMP/$t.build.log"; then
+        echo "  retrying $t build after transient HTTP 429 rate limit ..." >&2
+        sleep 30
+        continue
+      fi
+      tail -n 60 "$TMP/$t.build.log" >&2
+      break
+    done
     assert_eq "$ok" yes "$t: docker build (linters + unit tests in the build stage)"
     [[ "$ok" == yes ]] || continue
     docker rm -f "$c" >/dev/null 2>&1 || true

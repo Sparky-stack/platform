@@ -50,7 +50,7 @@ for the checks:
 
 | ClusterWorkflow | Checks (ci/scripts) | Toolchain image (default, override per Component) |
 |---|---|---|
-| `go` | `go/check.sh`: vet, golangci-lint if present, `go test -race`, govulncheck | `golang:1.27.4-trixie` |
+| `go` | `go/check.sh`: vet, golangci-lint if present, `go test -race`, govulncheck | `golang:1.27.5-trixie` |
 | `nextjs` | `nextjs/check.sh`: install, lint, typecheck, test, `next build`, audit | `node:24.22.3-trixie-slim` |
 | `elixir` | `elixir/check.sh` (+ optional ephemeral PostgreSQL) | `elixir:1.19.7-otp-28` |
 | `ruby` | `bundle install` + `ruby/check.sh` (+ optional PostgreSQL) | `ruby:3.4.12-trixie` |
@@ -106,7 +106,7 @@ spec:
         appPath: "."
       docker: { context: ".", filePath: Dockerfile }
       # platforms: linux/amd64        # default linux/amd64,linux/arm64
-      # checks: { image: docker.io/library/golang:1.27.4-trixie@sha256:…, env: { RUN_LINT: "false" } }  # by digest only
+      # checks: { image: docker.io/library/golang:1.27.5-trixie@sha256:…, env: { RUN_LINT: "false" } }  # by digest only
       # scan: { failSeverities: "CRITICAL,HIGH", ignoreFile: .trivyignore.yaml }
       # gitops: { workloadPath: deploy/openchoreo/workload.yaml }
 ```

@@ -2,7 +2,7 @@
 # Go service on distroless static, non-root (uid 65532). Cross-compiles on the build host ($BUILDPLATFORM) for each
 # $TARGETARCH: multi-arch builds need no emulation. Base images pinned by multi-arch index digest (Renovate).
 
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
 COPY go.mod go.sum* ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download

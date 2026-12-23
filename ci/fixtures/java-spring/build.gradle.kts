@@ -2,7 +2,7 @@
 plugins {
     java
     jacoco
-    id("org.springframework.boot") version "4.1.2"
+    id("org.springframework.boot") version "4.1.4"
     id("io.spring.dependency-management") version "1.1.7"
     id("org.cyclonedx.bom") version "3.6.1"
 }

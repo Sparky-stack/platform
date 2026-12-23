@@ -13,6 +13,8 @@ every CLI at the version in [`mise.toml`](../mise.toml), [`Taskfile.yml`](../Tas
 | Windows on Arm | as above; helm/yq/argocd ship native arm64, jq/k3d/shellcheck run x64-emulated | lock entries only |
 | Dev container / Codespaces | zero-install option, amd64 + arm64 | `devcontainer` job builds it, starts its Docker engine and runs `task doctor lint` on both arches |
 
+When GitHub cancels the `macos-latest` job before any step runs due to hosted runner capacity, `portability-retry.yaml` reruns the unacquired job once; real test failures are never retried.
+
 ## Install (three lines per OS)
 
 **macOS** (Docker Desktop, OrbStack or Colima as the engine)

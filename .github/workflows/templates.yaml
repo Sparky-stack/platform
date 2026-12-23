@@ -50,6 +50,8 @@ jobs:
         run: bash hack/tests/test_project_templates.sh
         env:
           TEMPLATES_BUILD: "1"
+          # GitHub-hosted ubuntu-24.04 IPs hit sustained HTTP 429s from Maven Central; use Google's mirror in CI.
+          MAVEN_MIRROR: https://maven-central.storage-download.googleapis.com/maven2
       # platform API template: offline contract + `crossplane composition render` / `project build` of the result
       - name: Render and build the crossplane-api template
         run: bash hack/tests/test_crossplane_api_template.sh
