@@ -245,9 +245,11 @@ if [[ "${TEMPLATES_BUILD:-0}" == 1 ]]; then
     R="$TMP/render/$t"; img="golden-path-$t:test"; c="golden-path-$t-smoke"
     [[ -d "$R" ]] || continue
     echo "  building $t ..."
+    build_args=(--build-arg VERSION=test)
+    [[ -z "${MAVEN_MIRROR:-}" ]] || build_args+=(--build-arg "MAVEN_MIRROR=$MAVEN_MIRROR")
     ok=no
     for attempt in 1 2; do
-      if docker build --build-arg VERSION=test -t "$img" "$R" > "$TMP/$t.build.log" 2>&1; then
+      if docker build "${build_args[@]}" -t "$img" "$R" > "$TMP/$t.build.log" 2>&1; then
         ok=yes
         break
       fi
